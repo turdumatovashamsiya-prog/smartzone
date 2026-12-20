@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: adminHead(#{admin.orders})}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar('orders')}"></aside>
+    <div class="admin-main">
+        <div th:replace="~{fragments/layout :: adminTop}"></div>
+        <div th:replace="~{fragments/layout :: adminFlash}"></div>
+        <main class="admin-content">
+            <h1 class="page-title" th:text="#{admin.orders}">Заказы</h1>
+            <div class="chips">
+                <a class="chip" th:classappend="${status == null} ? 'active'" th:href="@{/admin/orders}" th:text="#{admin.all}">Все</a>
+                <a class="chip" th:each="s : ${statuses}" th:classappend="${status == s.name()} ? 'active'"
+                   th:href="@{/admin/orders(status=${s.name()})}" th:text="#{${'status.' + s.name()}}">Статус</a>
+            </div>
+            <form class="filter-bar" th:action="@{/admin/orders}" method="get">
+                <input type="hidden" name="status" th:value="${status}">
+                <input type="search" name="q" th:value="${q}" th:placeholder="#{admin.search-orders}">
+                <button class="btn btn-dark" type="submit" th:text="#{admin.find}">Найти</button>
+            </form>
+            <section class="panel">
+                <table class="table">
+                    <thead><tr><th>№</th><th th:text="#{admin.date}">Дата</th><th th:text="#{admin.customer}">Клиент</th><th th:text="#{account.items}">Товары</th><th th:text="#{cart.total}">Сумма</th><th th:text="#{admin.status}">Статус</th></tr></thead>
+                    <tbody>
+                    <tr th:each="o : ${orders}">
+                        <td><a class="link-primary" th:href="@{/admin/orders/{id}(id=${o.id})}" th:text="${o.orderNumber}">SZ</a></td>
+                        <td th:text="${#temporals.format(o.createdAt, 'dd.MM.yyyy HH:mm')}">дата</td>
+                        <td><span th:text="${o.fullName}">Имя</span><small class="muted block" th:text="${o.phone}">тел</small></td>
+                        <td th:text="${o.itemCount} + ' ' + #{admin.pcs}">1 шт.</td>
+                        <td><b><span th:replace="~{fragments/layout :: price(${o.total})}"></span></b></td>
+                        <td><span th:replace="~{fragments/layout :: orderStatus(${o.status.name()})}"></span></td>
+                    </tr>
+                    </tbody>
+                </table>
+                <p class="muted" th:if="${orders.isEmpty()}" th:text="#{admin.no-orders}">Заказов нет.</p>
+            </section>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

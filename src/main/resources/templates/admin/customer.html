@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: adminHead(${customer.fullName})}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar('customers')}"></aside>
+    <div class="admin-main">
+        <div th:replace="~{fragments/layout :: adminTop}"></div>
+        <div th:replace="~{fragments/layout :: adminFlash}"></div>
+        <main class="admin-content">
+            <a class="link-primary back-link" th:href="@{/admin/customers}" th:text="'← ' + #{admin.customers}">Клиенты</a>
+            <div class="page-head">
+                <h1 class="page-title" th:text="${customer.fullName}">Имя</h1>
+                <form th:if="${customer.role.name() == 'USER'}" th:action="@{/admin/customers/{id}/enabled(id=${customer.id})}" method="post">
+                    <input type="hidden" name="enabled" th:value="${!customer.enabled}">
+                    <button class="btn" type="submit" th:classappend="${customer.enabled} ? 'btn-danger' : 'btn-primary'"
+                            th:text="${customer.enabled} ? #{admin.block} : #{admin.unblock}">Заблокировать</button>
+                </form>
+            </div>
+            <div class="admin-cols">
+                <section class="panel">
+                    <h2 th:text="#{account.personal}">Данные</h2>
+                    <dl class="sum-list">
+                        <dt th:text="#{auth.email}">Почта</dt><dd th:text="${customer.email}">mail</dd>
+                        <dt th:text="#{auth.phone}">Телефон</dt><dd th:text="${customer.phone ?: '—'}">тел</dd>
+                        <dt th:text="#{admin.registered}">Регистрация</dt><dd th:text="${#temporals.format(customer.createdAt, 'dd.MM.yyyy')}">дата</dd>
+                        <dt th:text="#{admin.status}">Статус</dt><dd th:text="${customer.enabled} ? #{admin.active} : #{admin.blocked}">Активен</dd>
+                    </dl>
+                    <h2 th:text="#{account.addresses}">Адреса</h2>
+                    <p class="muted" th:if="${addresses.isEmpty()}" th:text="#{account.no-addresses}">Нет</p>
+                    <ul class="mini-list"><li th:each="a : ${addresses}"><span th:text="${a.title}">Дом</span><b th:text="${a.fullText}">адрес</b></li></ul>
+                </section>
+                <section class="panel">
+                    <h2 th:text="#{admin.orders}">Заказы</h2>
+                    <p class="muted" th:if="${orders.isEmpty()}" th:text="#{account.no-orders}">Нет</p>
+                    <table class="table" th:if="${!orders.isEmpty()}">
+                        <tbody><tr th:each="o : ${orders}">
+                            <td><a class="link-primary" th:href="@{/admin/orders/{id}(id=${o.id})}" th:text="${o.orderNumber}">SZ</a></td>
+                            <td th:text="${#temporals.format(o.createdAt, 'dd.MM.yyyy')}">дата</td>
+                            <td><span th:replace="~{fragments/layout :: orderStatus(${o.status.name()})}"></span></td>
+                            <td><span th:replace="~{fragments/layout :: price(${o.total})}"></span></td>
+                        </tr></tbody>
+                    </table>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

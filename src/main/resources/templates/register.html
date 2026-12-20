@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{auth.register})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('')}"></header>
+
+<main class="container auth-layout">
+    <div class="auth-visual">
+        <span class="auth-logo"><span class="logo">S</span><b>SmartZone</b></span>
+        <img th:src="@{/images/hero.png}" alt="" onerror="this.style.display='none'">
+    </div>
+    <section class="auth-card">
+        <h1 th:text="#{auth.register}">Регистрация</h1>
+        <p class="muted" th:text="#{auth.register-text}">Войдите в магазин по e-mail и паролю.</p>
+        <form th:action="@{/register}" method="post" class="form">
+            <label><span th:text="#{auth.fullname}">Имя и фамилия</span>
+                <input type="text" name="fullName" th:value="${form.fullName}" required maxlength="100" autocomplete="name">
+                <small class="field-error" th:if="${errors['fullName'] != null}" th:text="#{${errors['fullName']}}">err</small></label>
+            <label><span th:text="#{auth.email}">Почта</span>
+                <input type="email" name="email" th:value="${form.email}" required maxlength="120" autocomplete="email">
+                <small class="hint" th:text="#{auth.email.hint}">Почта будет логином.</small>
+                <small class="field-error" th:if="${errors['email'] != null}" th:text="#{${errors['email']}}">err</small></label>
+            <label><span th:text="#{auth.phone}">Телефон</span>
+                <input type="tel" name="phone" th:value="${form.phone}" required maxlength="20" placeholder="+996 555 123 456" autocomplete="tel">
+                <small class="field-error" th:if="${errors['phone'] != null}" th:text="#{${errors['phone']}}">err</small></label>
+            <label><span th:text="#{auth.password}">Пароль</span>
+                <input type="password" name="password" required minlength="8" autocomplete="new-password">
+                <small class="field-error" th:if="${errors['password'] != null}" th:text="#{${errors['password']}}">err</small></label>
+            <label><span th:text="#{auth.password2}">Повторите пароль</span>
+                <input type="password" name="passwordConfirm" required minlength="8" autocomplete="new-password">
+                <small class="field-error" th:if="${errors['passwordConfirm'] != null}" th:text="#{${errors['passwordConfirm']}}">err</small></label>
+            <button class="btn btn-dark btn-block" type="submit"><span th:text="#{auth.submit-register}">Создать аккаунт</span><svg class="ico"><use href="#i-arrow"/></svg></button>
+        </form>
+        <p class="auth-switch"><span th:text="#{auth.have-account}">Уже есть аккаунт?</span>
+            <a class="link-primary" th:href="@{/login}" th:text="#{auth.submit-login}">Войти</a></p>
+    </section>
+</main>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

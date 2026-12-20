@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{title.home})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('home')}"></header>
+
+<main class="container">
+    <!-- ===== HERO ===== -->
+    <section class="hero hero-rich">
+        <div class="hero-text">
+            <span class="pill" th:text="#{hero.badge}">Новинка</span>
+            <h1 class="hero-title">SmartZone</h1>
+            <p class="hero-sub" th:text="#{hero.subtitle}">Умный выбор. Лучшее завтра.</p>
+            <p class="hero-lead" th:text="#{hero.text}">...</p>
+            <div class="hero-actions">
+                <a class="btn btn-dark" th:href="@{/catalog}"><span th:text="#{hero.cta}">Купить сейчас</span><svg class="ico"><use href="#i-arrow"/></svg></a>
+                <a class="btn btn-light" th:href="@{/catalog(category='gaming')}" th:text="#{hero.cta2}">Игровая зона</a>
+            </div>
+            <ul class="hero-stats">
+                <li><b th:text="${productTotal} + '+'">70+</b><span th:text="#{hero.stat.products}">товаров</span></li>
+                <li><b>0-0-12</b><span th:text="#{hero.stat.installment}">рассрочка</span></li>
+                <li><b th:text="#{hero.stat.days}">14 дней</b><span th:text="#{hero.stat.return}">на возврат</span></li>
+            </ul>
+        </div>
+        <div class="hero-collage" aria-hidden="true">
+            <div class="hero-shot shot-1"><img th:src="@{/images/products/{s}.jpg(s=${heroSlugs[0]})}" alt="" onerror="this.parentNode.style.display='none'"></div>
+            <div class="hero-shot shot-2"><img th:src="@{/images/products/{s}.jpg(s=${heroSlugs[1]})}" alt="" onerror="this.parentNode.style.display='none'"></div>
+            <div class="hero-shot shot-3"><img th:src="@{/images/products/{s}.jpg(s=${heroSlugs[2]})}" alt="" onerror="this.parentNode.style.display='none'"></div>
+        </div>
+    </section>
+
+    <!-- ===== CATEGORIES ===== -->
+    <section class="block">
+        <div class="block-head"><h2 th:text="#{home.categories}">Категории</h2></div>
+        <div class="cat-tiles">
+            <a class="cat-tile" th:each="c : ${categories}" th:if="${c.productCount > 0}" th:href="@{/catalog(category=${c.slug})}">
+                <span class="cat-tile-text">
+                    <b th:replace="~{fragments/layout :: catName(${c})}">Смартфоны</b>
+                    <small th:text="#{home.products-count(${c.productCount})}">12 товаров</small>
+                </span>
+                <img th:if="${covers[c.slug] != null}" th:src="@{${covers[c.slug].imageUrl}}" alt="" loading="lazy"
+                     onerror="this.onerror=null;this.src='/images/placeholder.svg'">
+            </a>
+        </div>
+    </section>
+
+    <section class="perks">
+        <div class="perk"><span class="perk-ico"><svg class="ico"><use href="#i-truck"/></svg></span><div><strong th:text="#{perk.delivery.title}">...</strong><span th:text="#{perk.delivery.text}">...</span></div></div>
+        <div class="perk"><span class="perk-ico"><svg class="ico"><use href="#i-shield"/></svg></span><div><strong th:text="#{perk.pay.title}">...</strong><span th:text="#{perk.pay.text}">...</span></div></div>
+        <div class="perk"><span class="perk-ico"><svg class="ico"><use href="#i-headset"/></svg></span><div><strong th:text="#{perk.support.title}">...</strong><span th:text="#{perk.support.text}">...</span></div></div>
+        <div class="perk"><span class="perk-ico"><svg class="ico"><use href="#i-rotate"/></svg></span><div><strong th:text="#{perk.return.title}">...</strong><span th:text="#{perk.return.text}">...</span></div></div>
+    </section>
+
+    <!-- ===== DEAL OF THE DAY ===== -->
+    <section class="block deal-day" th:if="${dealOfDay != null}" th:with="d=${dealOfDay}">
+        <a class="deal-day-img" th:href="@{/product/{slug}(slug=${d.slug})}">
+            <img th:src="@{${d.imageUrl}}" th:alt="${d.name}" onerror="this.onerror=null;this.src='/images/placeholder.svg'">
+        </a>
+        <div class="deal-day-info">
+            <span class="pill pill-hot" th:text="#{home.deal-of-day}">Товар дня</span>
+            <span class="card-brand" th:text="${d.brand}">Sony</span>
+            <h2><a th:href="@{/product/{slug}(slug=${d.slug})}" th:text="${d.name}">Товар</a></h2>
+            <p class="muted" th:text="${d.description}">Описание</p>
+            <div class="deal-day-price">
+                <strong><span th:replace="~{fragments/layout :: price(${d.finalPrice})}"></span></strong>
+                <s><span th:replace="~{fragments/layout :: price(${d.basePrice})}"></span></s>
+                <span class="deal-badge static" th:text="'−' + ${d.discountPercent} + '%'">−20%</span>
+            </div>
+            <div class="countdown" data-countdown>
+                <span th:text="#{home.ends-in}">До конца акции</span>
+                <b data-h>00</b><i>:</i><b data-m>00</b><i>:</i><b data-s>00</b>
+            </div>
+            <a class="btn btn-primary" th:href="@{/product/{slug}(slug=${d.slug})}"><span th:text="#{home.see-deal}">Смотреть</span><svg class="ico"><use href="#i-arrow"/></svg></a>
+        </div>
+    </section>
+
+    <section class="block">
+        <div class="block-head">
+            <h2 th:text="#{home.deals}">Горячие акции</h2>
+            <a class="link-primary" th:href="@{/deals}"><span th:text="#{home.all-deals}">Все акции</span><svg class="ico"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="grid cols-4">
+            <th:block th:each="p : ${deals}">
+                <div th:replace="~{fragments/layout :: card(${p})}"></div>
+            </th:block>
+        </div>
+    </section>
+
+    <!-- ===== PROMO BANNERS ===== -->
+    <section class="block promo-banners">
+        <a class="promo promo-dark" th:href="@{/catalog(category='gaming')}">
+            <span class="pill" th:text="#{home.banner.gaming.tag}">Игры</span>
+            <h3 th:text="#{home.banner.gaming.title}">Игровая зона</h3>
+            <p th:text="#{home.banner.gaming.text}">PlayStation, Xbox, Nintendo и аксессуары</p>
+            <span class="promo-link"><span th:text="#{home.banner.go}">Перейти</span><svg class="ico"><use href="#i-arrow"/></svg></span>
+            <img th:src="@{/images/products/ps5-slim.jpg}" alt="" onerror="this.style.display='none'">
+        </a>
+        <a class="promo promo-light" th:href="@{/catalog(category='audio')}">
+            <span class="pill" th:text="#{home.banner.pay.tag}">0-0-12</span>
+            <h3 th:text="#{home.banner.pay.title}">Рассрочка без переплаты</h3>
+            <p th:text="#{home.banner.pay.text}">12 месяцев без процентов на любую технику</p>
+            <span class="promo-link"><span th:text="#{home.banner.go}">Перейти</span><svg class="ico"><use href="#i-arrow"/></svg></span>
+            <img th:src="@{/images/products/airpods-max.jpg}" alt="" onerror="this.style.display='none'">
+        </a>
+    </section>
+
+    <section class="block" th:if="${!#lists.isEmpty(gaming)}">
+        <div class="block-head">
+            <h2 th:text="#{home.gaming}">Игровая зона</h2>
+            <a class="link-primary" th:href="@{/catalog(category='gaming')}"><span th:text="#{home.all-gaming}">Все игровые товары</span><svg class="ico"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="grid cols-4">
+            <th:block th:each="p : ${gaming}">
+                <div th:replace="~{fragments/layout :: card(${p})}"></div>
+            </th:block>
+        </div>
+    </section>
+
+    <section class="block">
+        <div class="block-head">
+            <h2 th:text="#{home.popular}">Популярные товары</h2>
+            <a class="link-primary" th:href="@{/catalog}"><span th:text="#{nav.shop}">Магазин</span><svg class="ico"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="grid cols-4">
+            <th:block th:each="p : ${popular}">
+                <div th:replace="~{fragments/layout :: card(${p})}"></div>
+            </th:block>
+        </div>
+    </section>
+
+    <section class="block">
+        <div class="block-head"><h2 th:text="#{home.brands}">Бренды</h2></div>
+        <div class="brand-strip">
+            <a class="brand-chip" th:each="b : ${brands}" th:href="@{/catalog(brands=${b})}" th:text="${b}">Apple</a>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

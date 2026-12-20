@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{account.addresses})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('')}"></header>
+<main class="container account-layout">
+    <aside th:replace="~{fragments/layout :: accountSide(${section})}"></aside>
+    <section class="stack">
+        <h1 class="page-title" th:text="#{account.addresses}">Адреса</h1>
+        <p class="empty" th:if="${addresses.isEmpty()}" th:text="#{account.no-addresses}">Нет адресов</p>
+        <div class="grid cols-2" th:if="${!addresses.isEmpty()}">
+            <div class="card-box address-card" th:each="a : ${addresses}" th:classappend="${a.defaultAddress} ? 'is-default'">
+                <div class="address-top">
+                    <b th:text="${a.title}">Дом</b>
+                    <span class="status st-delivered" th:if="${a.defaultAddress}" th:text="#{account.default}">Основной</span>
+                </div>
+                <p th:text="${a.fullText}">Бишкек, ...</p>
+                <div class="row-actions">
+                    <form th:if="${!a.defaultAddress}" th:action="@{/account/addresses/{id}/default(id=${a.id})}" method="post">
+                        <button class="btn btn-soft btn-sm" type="submit" th:text="#{account.make-default}">Сделать основным</button></form>
+                    <form th:action="@{/account/addresses/{id}/delete(id=${a.id})}" method="post">
+                        <button class="trash" type="submit" th:aria-label="#{admin.delete}"><svg class="ico"><use href="#i-trash"/></svg></button></form>
+                </div>
+            </div>
+        </div>
+        <form class="card-box form" th:action="@{/account/addresses}" method="post" th:if="${addresses.size() < maxAddresses}">
+            <h2 th:text="#{account.add-address}">Новый адрес</h2>
+            <div class="two-col">
+                <label><span th:text="#{account.address-title}">Название</span>
+                    <input type="text" name="title" th:value="${address.title}" required maxlength="40" th:placeholder="#{account.address-title.hint}">
+                    <small class="field-error" th:if="${errors['title'] != null}" th:text="#{${errors['title']}}">err</small></label>
+                <label><span th:text="#{checkout.city}">Город</span>
+                    <input type="text" name="city" th:value="${address.city ?: 'Бишкек'}" required maxlength="80">
+                    <small class="field-error" th:if="${errors['city'] != null}" th:text="#{${errors['city']}}">err</small></label>
+            </div>
+            <label><span th:text="#{checkout.street}">Улица</span>
+                <input type="text" name="street" th:value="${address.street}" required maxlength="160" placeholder="ул. Ак-Тоо, 123">
+                <small class="field-error" th:if="${errors['street'] != null}" th:text="#{${errors['street']}}">err</small></label>
+            <label class="check"><input type="checkbox" name="defaultAddress" value="true"><span th:text="#{account.make-default}">Сделать основным</span></label>
+            <button class="btn btn-dark" type="submit" th:text="#{account.save}">Сохранить</button>
+        </form>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

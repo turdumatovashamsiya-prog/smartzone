@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<!-- ========== HEAD (customer pages) ========== -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · SmartZone'">SmartZone</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script>try{var t=localStorage.getItem('sz-theme');if(t){document.documentElement.setAttribute('data-theme',t);}}catch(e){}</script>
+</head>
+
+<!-- ========== HEAD (admin pages) ========== -->
+<head th:fragment="adminHead(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · SmartZone Admin'">SmartZone Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <script>try{var t=localStorage.getItem('sz-theme');if(t){document.documentElement.setAttribute('data-theme',t);}}catch(e){}</script>
+</head>
+
+<body>
+
+<!-- ========== ICON SPRITE ========== -->
+<svg th:fragment="icons" xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-headset" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="m4.93 4.93 2.12 2.12"/><path d="m16.95 16.95 2.12 2.12"/><path d="M2 12h3"/><path d="M19 12h3"/><path d="m4.93 19.07 2.12-2.12"/><path d="m16.95 7.05 2.12-2.12"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.5 2.3a.6.6 0 0 1 1 0l2.6 5.4 5.9.9a.6.6 0 0 1 .3 1l-4.3 4.2 1 5.9a.6.6 0 0 1-.8.6L12 17.5l-5.3 2.8a.6.6 0 0 1-.8-.6l1-5.9-4.3-4.2a.6.6 0 0 1 .3-1l5.9-.9z"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+</svg>
+
+<!-- ========== HEADER ========== -->
+<header class="site-header" th:fragment="header(active)">
+    <svg th:replace="~{fragments/layout :: icons}"></svg>
+    <div class="container header-row">
+        <a class="brand" th:href="@{/}"><span class="logo">S</span><span class="brand-name">SmartZone</span></a>
+        <nav class="main-nav">
+            <a th:href="@{/catalog}" th:classappend="${active == 'shop'} ? 'active'" th:text="#{nav.shop}">Магазин</a>
+            <a th:href="@{/deals}" th:classappend="${active == 'deals'} ? 'active'" th:text="#{nav.deals}">Акции</a>
+            <a th:href="@{/info/about}" th:classappend="${active == 'about'} ? 'active'" th:text="#{nav.about}">О нас</a>
+            <a th:href="@{/info/contacts}" th:classappend="${active == 'contacts'} ? 'active'" th:text="#{nav.contacts}">Контакты</a>
+        </nav>
+        <form class="search" th:action="@{/catalog}" method="get" role="search">
+            <svg class="ico"><use href="#i-search"/></svg>
+            <input type="search" name="q" th:placeholder="#{search.placeholder}"
+                   th:value="${param.q != null ? param.q[0] : ''}" maxlength="60">
+        </form>
+        <div class="header-tools">
+            <div class="dropdown">
+                <button type="button" class="tool-btn lang-btn" aria-haspopup="true">
+                    <svg class="ico"><use href="#i-globe"/></svg>
+                    <span th:text="${#strings.toUpperCase(#locale.language)}">RU</span>
+                    <svg class="ico ico-sm"><use href="#i-chevron"/></svg>
+                </button>
+                <div class="dropdown-menu">
+                    <a href="#" data-lang="ru">Русский</a>
+                    <a href="#" data-lang="ky">Кыргызча</a>
+                    <a href="#" data-lang="en">English</a>
+                </div>
+            </div>
+            <button type="button" class="tool-btn" id="theme-toggle" aria-label="Theme"><svg class="ico"><use href="#i-moon"/></svg></button>
+            <span class="tool-sep"></span>
+
+            <a sec:authorize="!isAuthenticated()" class="tool-btn" th:href="@{/login}" aria-label="Login"><svg class="ico"><use href="#i-user"/></svg></a>
+            <div sec:authorize="isAuthenticated()" class="dropdown">
+                <button type="button" class="tool-btn" aria-haspopup="true"><svg class="ico"><use href="#i-user"/></svg></button>
+                <div class="dropdown-menu">
+                    <span class="menu-user" sec:authentication="name">user</span>
+                    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" th:text="#{menu.admin}">Панель администратора</a>
+                    <a sec:authorize="!hasRole('ADMIN')" th:href="@{/account}" th:text="#{menu.account}">Личный кабинет</a>
+                    <a sec:authorize="!hasRole('ADMIN')" th:href="@{/account/orders}" th:text="#{account.orders}">Мои заказы</a>
+                    <form th:action="@{/logout}" method="post"><button type="submit" th:text="#{menu.logout}">Выйти</button></form>
+                </div>
+            </div>
+            <a sec:authorize="hasRole('USER')" class="tool-btn" th:href="@{/wishlist}" aria-label="Wishlist"><svg class="ico"><use href="#i-heart"/></svg>
+                <span class="badge-count" th:if="${wishlistIds != null and !wishlistIds.isEmpty()}" th:text="${wishlistIds.size()}">0</span></a>
+            <a sec:authorize="hasRole('USER')" class="tool-btn" th:href="@{/cart}" aria-label="Cart">
+                <svg class="ico"><use href="#i-cart"/></svg>
+                <span class="badge-count" th:if="${cartCount != null and cartCount > 0}" th:text="${cartCount}">0</span>
+            </a>
+        </div>
+    </div>
+    <div class="toast" th:if="${flash != null}" th:classappend="${flashType == 'err'} ? 'err'" th:text="#{${flash}}">OK</div>
+</header>
+
+<!-- ========== FOOTER ========== -->
+<footer class="site-footer" th:fragment="footer">
+    <div class="container">
+        <div class="news-row">
+            <div class="news-text">
+                <span class="news-icon"><svg class="ico"><use href="#i-mail"/></svg></span>
+                <div>
+                    <h3 th:text="#{footer.news}">Подпишитесь</h3>
+                    <p th:text="#{footer.news-text}">...</p>
+                </div>
+            </div>
+            <form class="news-form" th:action="@{/subscribe}" method="post">
+                <input type="email" name="email" required maxlength="120" th:placeholder="#{footer.email}">
+                <button class="btn btn-primary" type="submit"><span th:text="#{footer.subscribe}">Подписаться</span><svg class="ico"><use href="#i-arrow"/></svg></button>
+            </form>
+        </div>
+        <div class="footer-cols">
+            <div class="footer-brand">
+                <a class="brand" th:href="@{/}"><span class="logo">S</span><span class="brand-name">SmartZone</span></a>
+                <p th:text="#{footer.tagline}">...</p>
+                <h4 class="foot-title" th:text="#{about.stores.title}">Наши магазины</h4>
+                <p class="foot-line foot-store"><svg class="ico"><use href="#i-pin"/></svg><span><b th:text="#{about.store1}">Бишкек, ЦУМ «Айчурок»</b><small th:text="#{footer.store1.addr}">пр. Чуй, 155</small></span></p>
+                <p class="foot-line foot-store"><svg class="ico"><use href="#i-pin"/></svg><span><b th:text="#{about.store2}">Бишкек, Asia Mall</b><small th:text="#{footer.store2.addr}">пр. Ч. Айтматова, 3</small></span></p>
+                <p class="foot-line foot-store"><svg class="ico"><use href="#i-pin"/></svg><span><b th:text="#{about.store3}">Ош, ТЦ «Келечек»</b><small th:text="#{footer.store3.addr}">ул. Курманжан Датки, 210</small></span></p>
+                <p class="foot-line">+996 555 123 456</p>
+                <p class="foot-line">info@smartzone.kg</p>
+            </div>
+            <div>
+                <h4 th:text="#{footer.shop}">Магазин</h4>
+                <a th:href="@{/catalog(category='smartphones')}" th:text="#{category.smartphones}">Смартфоны</a>
+                <a th:href="@{/catalog(category='laptops')}" th:text="#{category.laptops}">Ноутбуки</a>
+                <a th:href="@{/catalog(category='audio')}" th:text="#{category.audio}">Аудио</a>
+                <a th:href="@{/catalog(category='accessories')}" th:text="#{category.accessories}">Аксессуары</a>
+            </div>
+            <div>
+                <h4 th:text="#{footer.help}">Помощь</h4>
+                <a th:href="@{/info/delivery}" th:text="#{info.delivery}">Доставка и оплата</a>
+                <a th:href="@{/info/returns}" th:text="#{info.returns}">Возврат</a>
+                <a th:href="@{/info/warranty}" th:text="#{info.warranty}">Гарантия</a>
+                <a th:href="@{/info/faq}" th:text="#{info.faq}">Вопросы и ответы</a>
+            </div>
+            <div>
+                <h4 th:text="#{footer.company}">Компания</h4>
+                <a th:href="@{/info/about}" th:text="#{info.about}">О нас</a>
+                <a th:href="@{/info/contacts}" th:text="#{info.contacts}">Контакты</a>
+                <a th:href="@{/info/careers}" th:text="#{info.careers}">Вакансии</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 SmartZone. <span th:text="#{footer.rights}">Все права защищены</span></span>
+            <span class="pay-marks"><em>VISA</em><i class="mc"></i></span>
+        </div>
+    </div>
+</footer>
+
+<!-- ========== REVENUE CHART (dashboard + analytics) ========== -->
+<div th:fragment="revenueChart(days)" th:if="${!days.isEmpty()}"
+     th:with="n=${days.size()}, totalRev=${#aggregates.sum(days.![revenue])}, totalOrd=${#aggregates.sum(days.![orders])}, best=${days.^[percentOfMax == 100]}">
+    <p class="chart-note" th:text="#{admin.chart-note}">Каждый столбец — выручка за один день.</p>
+    <div class="chart-sum">
+        <div><small th:text="#{admin.chart-total}">Итого за период</small><b><span th:replace="~{fragments/layout :: price(${totalRev})}"></span></b></div>
+        <div><small th:text="#{admin.chart-orders}">Заказов за период</small><b th:text="${totalOrd}">0</b></div>
+        <div th:if="${best != null}"><small th:text="#{admin.chart-best}">Лучший день</small>
+            <b><span th:text="${#temporals.format(best.day, 'dd.MM')}">01.01</span> · <span th:replace="~{fragments/layout :: price(${best.revenue})}"></span></b></div>
+    </div>
+    <div class="chart">
+        <div class="chart-y">
+            <span th:text="${best != null} ? ${#numbers.formatDecimal(best.revenue, 1, 'WHITESPACE', 0, 'POINT')} : '0'">100 000</span>
+            <span th:text="${best != null} ? ${#numbers.formatDecimal(best.revenue / 2, 1, 'WHITESPACE', 0, 'POINT')} : '0'">50 000</span>
+            <span>0</span>
+        </div>
+        <div class="chart-area">
+            <div class="bars" th:classappend="${n > 31} ? 'dense'">
+                <div class="bar-col" th:each="d : ${days}" th:classappend="${best != null and d.day == best.day} ? 'best'"
+                     th:title="${#temporals.format(d.day, 'dd.MM.yyyy')} + ' — ' + ${#numbers.formatDecimal(d.revenue, 1, 'WHITESPACE', 0, 'POINT')} + ' ' + #{currency} + ', ' + #{admin.chart-n-orders} + ': ' + ${d.orders}">
+                    <em th:if="${n <= 16}" th:text="${d.shortRevenue}">12k</em>
+                    <i th:style="'height:' + ${d.percentOfMax < 2 and d.revenue.signum() > 0 ? 2 : d.percentOfMax} + '%'"></i>
+                    <small th:if="${n <= 31}" th:text="${#temporals.format(d.day, n <= 16 ? 'dd.MM' : 'dd')}">01</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <p class="chart-foot muted" th:text="#{admin.chart-foot}">Подсказка: наведите курсор на столбец.</p>
+</div>
+
+<!-- ========== PRICE ========== -->
+<span th:fragment="price(v)" th:text="${#numbers.formatDecimal(v, 1, 'WHITESPACE', 0, 'POINT')} + ' ' + #{currency}">0 сом</span>
+
+<!-- ========== PRODUCT CARD ========== -->
+<article class="card product-card" th:fragment="card(p)">
+    <form class="wish-form" th:action="@{/wishlist/toggle}" method="post" sec:authorize="hasRole('USER')">
+        <input type="hidden" name="productId" th:value="${p.id}">
+        <button type="submit" class="wish-btn" th:classappend="${wishlistIds != null and wishlistIds.contains(p.id)} ? 'on'"
+                th:aria-label="#{wish.toggle}"><svg class="ico"><use href="#i-heart"/></svg></button>
+    </form>
+    <a class="card-link" th:href="@{/product/{slug}(slug=${p.slug})}">
+        <span class="badges">
+            <span class="deal-badge" th:if="${p.deal}" th:text="'−' + ${p.discountPercent} + '%'">−10%</span>
+            <span class="hit-badge" th:if="${p.hit}" th:text="#{badge.hit}">Хит</span>
+        </span>
+        <div class="card-img">
+            <img th:src="@{${p.imageUrl}}" th:alt="${p.name}" loading="lazy"
+                 onerror="this.onerror=null;this.src='/images/placeholder.svg'">
+        </div>
+        <span class="card-brand" th:text="${p.brand}">Apple</span>
+        <h3 class="card-title" th:text="${p.name}">Название</h3>
+        <span class="card-rating" th:if="${p.reviewCount > 0}">
+            <svg class="ico star-ico"><use href="#i-star"/></svg>
+            <b th:text="${#numbers.formatDecimal(p.averageRating, 1, 1)}">4.8</b>
+            <span class="muted" th:text="#{review.count(${p.reviewCount})}">3 отзыва</span>
+        </span>
+    </a>
+    <div class="card-bottom">
+        <div class="price">
+            <s th:if="${p.deal}"><span th:replace="~{fragments/layout :: price(${p.basePrice})}"></span></s>
+            <strong><span th:replace="~{fragments/layout :: price(${p.finalPrice})}"></span></strong>
+            <small class="installment" th:if="${p.stockStatus != 'OUT'}"
+                   th:text="#{card.installment(${#numbers.formatDecimal(p.monthlyPayment, 1, 'WHITESPACE', 0, 'POINT')})}">от 7 340 сом/мес</small>
+            <small class="stock out" th:if="${p.stockStatus == 'OUT'}" th:text="#{product.out}">Нет в наличии</small>
+        </div>
+        <form th:action="@{/cart/add}" method="post" sec:authorize="hasRole('USER')">
+            <input type="hidden" name="productId" th:value="${p.id}">
+            <button class="icon-cta" type="submit" th:disabled="${p.stockStatus == 'OUT'}" th:aria-label="#{product.add}">
+                <svg class="ico"><use href="#i-cart"/></svg>
+            </button>
+        </form>
+    </div>
+</article>
+
+<!-- ========== CATEGORY NAME (translated for seeded categories, typed name for new ones) ========== -->
+<span th:fragment="catName(c)" th:text="${#messages.msgOrNull(c.messageKey) ?: (c.name ?: c.slug)}">Категория</span>
+
+<!-- ========== STARS ========== -->
+<span class="stars" th:fragment="stars(n)" th:attr="aria-label=${n} + '/5'"><svg class="ico" th:each="i : ${#numbers.sequence(1, 5)}" th:classappend="${i <= n} ? 'on'"><use href="#i-star"/></svg></span>
+
+<!-- ========== ORDER STATUS BADGE ========== -->
+<span class="status" th:fragment="orderStatus(s)" th:classappend="'st-' + ${#strings.toLowerCase(s)}" th:text="#{${'status.' + s}}">Новый</span>
+
+<!-- ========== ACCOUNT SIDEBAR ========== -->
+<aside class="card-box account-side" th:fragment="accountSide(section)">
+    <div class="account-user">
+        <span class="avatar" th:text="${#strings.toUpperCase(#strings.substring(#authentication.name,0,1))}">A</span>
+        <div><b sec:authentication="name">client</b><small class="muted" th:text="#{menu.account}">Личный кабинет</small></div>
+    </div>
+    <nav class="cat-list">
+        <a th:href="@{/account}" th:classappend="${section == 'profile'} ? 'active'"><span><svg class="ico"><use href="#i-user"/></svg><span th:text="#{account.profile}">Профиль</span></span></a>
+        <a th:href="@{/account/orders}" th:classappend="${section == 'orders'} ? 'active'"><span><svg class="ico"><use href="#i-bag"/></svg><span th:text="#{account.orders}">Мои заказы</span></span></a>
+        <a th:href="@{/wishlist}" th:classappend="${section == 'wishlist'} ? 'active'"><span><svg class="ico"><use href="#i-heart"/></svg><span th:text="#{account.wishlist}">Избранное</span></span></a>
+        <a th:href="@{/account/addresses}" th:classappend="${section == 'addresses'} ? 'active'"><span><svg class="ico"><use href="#i-pin"/></svg><span th:text="#{account.addresses}">Адреса</span></span></a>
+        <a th:href="@{/account/reviews}" th:classappend="${section == 'reviews'} ? 'active'"><span><svg class="ico"><use href="#i-star"/></svg><span th:text="#{account.reviews}">Мои отзывы</span></span></a>
+    </nav>
+    <form th:action="@{/logout}" method="post"><button type="submit" class="btn btn-block btn-soft"><svg class="ico"><use href="#i-logout"/></svg><span th:text="#{menu.logout}">Выйти</span></button></form>
+</aside>
+
+<!-- ========== ADMIN SIDEBAR ========== -->
+<aside class="admin-side" th:fragment="adminSidebar(active)">
+    <svg th:replace="~{fragments/layout :: icons}"></svg>
+    <a class="brand brand-light" th:href="@{/admin}"><span class="logo">S</span><span class="brand-name">SmartZone</span></a>
+    <p class="side-sub" th:text="#{admin.panel}">Панель администратора</p>
+    <nav>
+        <a th:href="@{/admin}" th:classappend="${active == 'dashboard'} ? 'active'"><svg class="ico"><use href="#i-grid"/></svg><span th:text="#{admin.dashboard}">Панель управления</span></a>
+        <a th:href="@{/admin/products}" th:classappend="${active == 'products'} ? 'active'"><svg class="ico"><use href="#i-box"/></svg><span th:text="#{admin.products}">Товары</span></a>
+        <a th:href="@{/admin/categories}" th:classappend="${active == 'categories'} ? 'active'"><svg class="ico"><use href="#i-folder"/></svg><span th:text="#{admin.categories}">Категории</span></a>
+        <a th:href="@{/admin/orders}" th:classappend="${active == 'orders'} ? 'active'"><svg class="ico"><use href="#i-bag"/></svg><span th:text="#{admin.orders}">Заказы</span></a>
+        <a th:href="@{/admin/customers}" th:classappend="${active == 'customers'} ? 'active'"><svg class="ico"><use href="#i-users"/></svg><span th:text="#{admin.customers}">Клиенты</span></a>
+        <a th:href="@{/admin/inventory}" th:classappend="${active == 'inventory'} ? 'active'"><svg class="ico"><use href="#i-layers"/></svg><span th:text="#{admin.inventory}">Склад</span></a>
+        <a th:href="@{/admin/discounts}" th:classappend="${active == 'discounts'} ? 'active'"><svg class="ico"><use href="#i-tag"/></svg><span th:text="#{admin.discounts}">Скидки</span></a>
+        <a th:href="@{/admin/analytics}" th:classappend="${active == 'analytics'} ? 'active'"><svg class="ico"><use href="#i-chart"/></svg><span th:text="#{admin.analytics}">Аналитика</span></a>
+        <a th:href="@{/admin/settings}" th:classappend="${active == 'settings'} ? 'active'"><svg class="ico"><use href="#i-settings"/></svg><span th:text="#{admin.settings}">Настройки</span></a>
+    </nav>
+</aside>
+
+<!-- ========== ADMIN TOPBAR ========== -->
+<div class="admin-top" th:fragment="adminTop">
+    <span class="top-title"><svg class="ico"><use href="#i-layers"/></svg><span th:text="#{admin.panel}">Панель администратора</span></span>
+    <div class="top-tools">
+        <a class="link-soft" th:href="@{/}" th:text="#{admin.to-site}">Перейти на сайт</a>
+        <div class="dropdown">
+            <button type="button" class="tool-btn lang-btn"><svg class="ico"><use href="#i-globe"/></svg><span th:text="${#strings.toUpperCase(#locale.language)}">RU</span><svg class="ico ico-sm"><use href="#i-chevron"/></svg></button>
+            <div class="dropdown-menu">
+                <a href="#" data-lang="ru">Русский</a>
+                <a href="#" data-lang="ky">Кыргызча</a>
+                <a href="#" data-lang="en">English</a>
+            </div>
+        </div>
+        <button type="button" class="tool-btn" id="theme-toggle" aria-label="Theme"><svg class="ico"><use href="#i-moon"/></svg></button>
+        <div class="dropdown">
+            <button type="button" class="avatar" th:text="${#strings.toUpperCase(#strings.substring(#authentication.name,0,1))}">A</button>
+            <div class="dropdown-menu">
+                <span class="menu-user" sec:authentication="name">admin</span>
+                <a th:href="@{/admin/settings}" th:text="#{admin.settings}">Настройки</a>
+                <form th:action="@{/logout}" method="post"><button type="submit" th:text="#{menu.logout}">Выйти</button></form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== ADMIN FLASH MESSAGE ========== -->
+<div class="toast admin-toast" th:fragment="adminFlash" th:if="${flash != null}" th:classappend="${flashType == 'err'} ? 'err'" th:text="#{${flash}}">OK</div>
+
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{account.orders})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('')}"></header>
+<main class="container account-layout">
+    <aside th:replace="~{fragments/layout :: accountSide(${section})}"></aside>
+    <section>
+        <h1 class="page-title" th:text="#{account.orders}">Мои заказы</h1>
+        <div class="card-box center-box" th:if="${orders.isEmpty()}">
+            <h2 th:text="#{account.no-orders}">Заказов пока нет</h2>
+            <a class="btn btn-dark" th:href="@{/catalog}" th:text="#{cart.continue}">В магазин</a>
+        </div>
+        <div class="stack" th:if="${!orders.isEmpty()}">
+            <a class="card-box order-card" th:each="o : ${orders}" th:href="@{/account/orders/{n}(n=${o.orderNumber})}">
+                <div>
+                    <b class="order-no" th:text="${o.orderNumber}">SZ-10001</b>
+                    <small class="muted" th:text="${#temporals.format(o.createdAt, 'dd.MM.yyyy HH:mm')}">дата</small>
+                </div>
+                <div class="muted order-items" th:text="${#strings.listJoin(o.items.![productName], ', ')}">товары</div>
+                <span th:replace="~{fragments/layout :: orderStatus(${o.status.name()})}"></span>
+                <strong><span th:replace="~{fragments/layout :: price(${o.total})}"></span></strong>
+            </a>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

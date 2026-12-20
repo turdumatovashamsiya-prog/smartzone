@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: adminHead(#{admin.products})}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar('products')}"></aside>
+    <div class="admin-main">
+        <div th:replace="~{fragments/layout :: adminTop}"></div>
+        <div th:replace="~{fragments/layout :: adminFlash}"></div>
+        <main class="admin-content">
+            <div class="page-head">
+                <h1 class="page-title" th:text="#{admin.products}">Товары</h1>
+                <a class="btn btn-primary" th:href="@{/admin/products/new}"><svg class="ico"><use href="#i-plus"/></svg><span th:text="#{admin.add-product}">Добавить товар</span></a>
+            </div>
+            <form class="filter-bar" th:action="@{/admin/products}" method="get">
+                <input type="search" name="q" th:value="${q}" th:placeholder="#{admin.search-products}">
+                <select name="category" onchange="this.form.submit()">
+                    <option value="" th:text="#{shop.all}">Все</option>
+                    <option th:each="c : ${categories}" th:value="${c.id}" th:selected="${category == c.id}" th:text="${#messages.msgOrNull(c.messageKey) ?: c.name}">Кат</option>
+                </select>
+                <button class="btn btn-dark" type="submit" th:text="#{admin.find}">Найти</button>
+            </form>
+            <section class="panel">
+                <table class="table">
+                    <thead><tr><th></th><th th:text="#{admin.name}">Название</th><th th:text="#{admin.category}">Категория</th>
+                        <th th:text="#{admin.price-discount}">Цена и скидка</th><th th:text="#{admin.final-price}">Итог</th><th th:text="#{admin.stock}">Остаток</th><th th:text="#{admin.status}">Статус</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${products}" th:classappend="${!p.active} ? 'row-off'">
+                        <td><img class="thumb" th:src="@{${p.imageUrl}}" alt="" onerror="this.onerror=null;this.src='/images/placeholder.svg'"></td>
+                        <td><b th:text="${p.name}">Товар</b><small class="muted block" th:text="${p.brand} + ' · ' + ${p.sku}">Apple</small></td>
+                        <td><span th:replace="~{fragments/layout :: catName(${p.category})}"></span></td>
+                        <td>
+                            <form class="inline-form" th:action="@{/admin/products/{id}/price(id=${p.id})}" method="post">
+                                <input type="number" name="basePrice" th:value="${#numbers.formatDecimal(p.basePrice, 1, 0)}" min="1" step="1" class="in-price" th:aria-label="#{admin.price}">
+                                <input type="number" name="discountPercent" th:value="${p.discountPercent}" min="0" max="90" class="in-small" aria-label="%"><span class="muted">%</span>
+                                <button class="icon-cta sm" type="submit" th:title="#{account.save}"><svg class="ico"><use href="#i-check"/></svg></button>
+                            </form>
+                        </td>
+                        <td><b><span th:replace="~{fragments/layout :: price(${p.finalPrice})}"></span></b></td>
+                        <td><span class="status" th:classappend="${p.stockStatus == 'OUT'} ? 'out' : (${p.stockStatus == 'LOW'} ? 'low' : 'st-delivered')" th:text="${p.stock}">0</span></td>
+                        <td><span th:text="${p.active} ? #{admin.active} : #{admin.hidden}" th:class="${p.active} ? 'ok-text' : 'muted'">Активен</span></td>
+                        <td class="row-actions">
+                            <a class="icon-cta sm" th:href="@{/admin/products/{id}/edit(id=${p.id})}" th:title="#{admin.edit}"><svg class="ico"><use href="#i-edit"/></svg></a>
+                            <form th:action="@{/admin/products/{id}/delete(id=${p.id})}" method="post" th:attr="data-confirm=#{admin.confirm-delete}">
+                                <button class="trash" type="submit" th:title="#{admin.delete}"><svg class="ico"><use href="#i-trash"/></svg></button></form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <p class="muted" th:if="${products.isEmpty()}" th:text="#{shop.empty}">Пусто</p>
+            </section>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

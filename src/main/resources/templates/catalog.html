@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{shop.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('shop')}"></header>
+
+<main class="container">
+    <form id="filterForm" th:action="@{/catalog}" method="get" class="shop-layout">
+        <input type="hidden" name="category" th:value="${filter.category}">
+        <input type="hidden" name="q" th:value="${filter.q}">
+
+        <aside class="filters card-box">
+            <h3 th:text="#{shop.categories}">Категории</h3>
+            <ul class="cat-list">
+                <li>
+                    <a th:href="@{/catalog}" th:classappend="${#strings.isEmpty(filter.category)} ? 'active'">
+                        <span th:text="#{shop.all}">Все товары</span>
+                        <b th:text="${#aggregates.sum(categories.![productCount])}">0</b>
+                    </a>
+                </li>
+                <li th:each="c : ${categories}">
+                    <a th:href="@{/catalog(category=${c.slug})}" th:classappend="${filter.category == c.slug} ? 'active'">
+                        <span th:replace="~{fragments/layout :: catName(${c})}">Категория</span>
+                        <b th:text="${c.productCount}">0</b>
+                    </a>
+                </li>
+            </ul>
+
+            <label class="check check-soft">
+                <input type="checkbox" name="onlyDeals" value="true" th:checked="${filter.onlyDeals}">
+                <span th:text="#{shop.only-deals}">Только акционные</span>
+            </label>
+
+            <h3 th:text="#{shop.price}">Фильтр по цене</h3>
+            <div class="price-inputs">
+                <input type="number" name="minPrice" min="0" step="10" th:placeholder="#{shop.from}" th:value="${filter.minPrice}">
+                <input type="number" name="maxPrice" min="0" step="10" th:placeholder="#{shop.to}" th:value="${filter.maxPrice}">
+            </div>
+            <button class="btn btn-dark btn-block" type="submit" th:text="#{shop.apply}">Применить</button>
+
+            <h3 th:text="#{shop.brand}">Бренд</h3>
+            <label class="check" th:each="b : ${brands}">
+                <input type="checkbox" name="brands" th:value="${b.key}"
+                       th:checked="${filter.brands != null and filter.brands.contains(b.key)}">
+                <span th:text="${b.key}">Apple</span>
+                <em th:text="'(' + ${b.value} + ')'">(1)</em>
+            </label>
+        </aside>
+
+        <section class="shop-main">
+            <div class="shop-head">
+                <h1 th:text="#{shop.title}">Магазин</h1>
+                <div class="shop-tools">
+                    <label class="sort-box"><span th:text="#{shop.sort}">Сортировка:</span>
+                        <select name="sort" onchange="this.form.submit()">
+                            <option value="popular" th:selected="${filter.sort == 'popular'}" th:text="#{sort.popular}">Популярные</option>
+                            <option value="price_asc" th:selected="${filter.sort == 'price_asc'}" th:text="#{sort.price-asc}">Дешёвые</option>
+                            <option value="price_desc" th:selected="${filter.sort == 'price_desc'}" th:text="#{sort.price-desc}">Дорогие</option>
+                            <option value="new" th:selected="${filter.sort == 'new'}" th:text="#{sort.new}">Новинки</option>
+                        </select>
+                    </label>
+                    <button type="submit" name="view" value="grid" class="view-btn" th:classappend="${filter.view == 'grid'} ? 'active'" aria-label="Grid"><svg class="ico"><use href="#i-grid"/></svg></button>
+                    <button type="submit" name="view" value="list" class="view-btn" th:classappend="${filter.view == 'list'} ? 'active'" aria-label="List"><svg class="ico"><use href="#i-list"/></svg></button>
+                </div>
+            </div>
+            <p class="found" th:text="#{shop.found(${#lists.size(products)})}">Найдено: 0</p>
+
+            <div class="grid cols-3" th:classappend="${filter.view == 'list'} ? 'list-view'" th:if="${!products.isEmpty()}">
+                <th:block th:each="p : ${products}">
+                    <div th:replace="~{fragments/layout :: card(${p})}"></div>
+                </th:block>
+            </div>
+            <p class="empty" th:if="${products.isEmpty()}" th:text="#{shop.empty}">Товары не найдены.</p>
+        </section>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

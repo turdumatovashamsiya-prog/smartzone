@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: adminHead(#{admin.dashboard})}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar('dashboard')}"></aside>
+    <div class="admin-main">
+        <div th:replace="~{fragments/layout :: adminTop}"></div>
+        <div th:replace="~{fragments/layout :: adminFlash}"></div>
+        <main class="admin-content">
+            <h1 class="page-title" th:text="#{admin.dashboard}">Панель управления</h1>
+            <section class="stat-grid">
+                <div class="stat"><span class="stat-ico"><svg class="ico"><use href="#i-chart"/></svg></span>
+                    <p th:text="#{admin.revenue}">Выручка</p><strong><span th:replace="~{fragments/layout :: price(${stats.revenue})}"></span></strong></div>
+                <div class="stat"><span class="stat-ico"><svg class="ico"><use href="#i-bag"/></svg></span>
+                    <p th:text="#{admin.orders}">Заказы</p><strong th:text="${stats.orders}">0</strong></div>
+                <div class="stat"><span class="stat-ico"><svg class="ico"><use href="#i-users"/></svg></span>
+                    <p th:text="#{admin.customers}">Клиенты</p><strong th:text="${stats.customers}">0</strong></div>
+                <div class="stat"><span class="stat-ico"><svg class="ico"><use href="#i-box"/></svg></span>
+                    <p th:text="#{admin.products}">Товары</p><strong th:text="${stats.products}">0</strong></div>
+            </section>
+
+            <div class="admin-cols">
+                <section class="panel">
+                    <div class="panel-head"><h2 th:text="#{admin.revenue-14}">Выручка за 14 дней</h2>
+                        <span class="muted"><span th:text="#{admin.avg}">Средний чек</span>: <b><span th:replace="~{fragments/layout :: price(${stats.averageOrder})}"></span></b></span></div>
+                    <div th:replace="~{fragments/layout :: revenueChart(${stats.lastDays})}"></div>
+                </section>
+                <section class="panel">
+                    <h2 th:text="#{admin.by-status}">Заказы по статусам</h2>
+                    <ul class="status-list">
+                        <li th:each="s : ${ {'PENDING','PROCESSING','SHIPPED','DELIVERED','CANCELLED'} }">
+                            <a th:href="@{/admin/orders(status=${s})}"><span th:replace="~{fragments/layout :: orderStatus(${s})}"></span></a>
+                            <b th:text="${stats.byStatus.get(s) ?: 0}">0</b>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+
+            <div class="admin-cols">
+                <section class="panel">
+                    <div class="panel-head"><h2 th:text="#{admin.recent-orders}">Последние заказы</h2>
+                        <a class="link-primary" th:href="@{/admin/orders}" th:text="#{admin.all}">Все</a></div>
+                    <table class="table">
+                        <thead><tr><th>№</th><th th:text="#{admin.customer}">Клиент</th><th th:text="#{admin.status}">Статус</th><th th:text="#{cart.total}">Сумма</th></tr></thead>
+                        <tbody>
+                        <tr th:each="o : ${stats.recentOrders}">
+                            <td><a class="link-primary" th:href="@{/admin/orders/{id}(id=${o.id})}" th:text="${o.orderNumber}">SZ</a></td>
+                            <td th:text="${o.fullName}">Имя</td>
+                            <td><span th:replace="~{fragments/layout :: orderStatus(${o.status.name()})}"></span></td>
+                            <td><span th:replace="~{fragments/layout :: price(${o.total})}"></span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </section>
+                <section class="panel">
+                    <h2 th:text="#{admin.top-products}">Популярные товары</h2>
+                    <p class="muted" th:if="${stats.topProducts.isEmpty()}" th:text="#{admin.no-sales}">Продаж пока нет.</p>
+                    <div class="hbar" th:each="r : ${stats.topProducts}">
+                        <div class="hbar-text"><span th:text="${r.label}">Товар</span><b th:text="${r.quantity} + ' ' + #{admin.pcs}">0 шт.</b></div>
+                        <div class="bar"><i th:style="'width:' + ${r.percentOfMax} + '%'"></i></div>
+                    </div>
+                </section>
+            </div>
+
+            <section class="panel">
+                <div class="panel-head"><h2 th:text="#{admin.low-stock}">Заканчивается</h2>
+                    <a class="link-primary" th:href="@{/admin/inventory(low=true)}" th:text="#{admin.to-inventory}">Склад</a></div>
+                <p class="muted" th:if="${stats.lowStock.isEmpty()}" th:text="#{admin.no-low}">Всё в порядке.</p>
+                <table class="table" th:if="${!stats.lowStock.isEmpty()}">
+                    <thead><tr><th th:text="#{admin.name}">Название</th><th>SKU</th><th th:text="#{admin.stock}">Остаток</th><th th:text="#{admin.min}">Минимум</th><th th:text="#{admin.status}">Статус</th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${stats.lowStock}">
+                        <td th:text="${p.name}">Товар</td><td th:text="${p.sku}">SZ</td><td th:text="${p.stock}">0</td><td th:text="${p.minStock}">5</td>
+                        <td><span class="status" th:classappend="${p.stockStatus == 'OUT'} ? 'out' : 'low'"
+                                  th:text="${p.stockStatus == 'OUT'} ? #{product.out} : #{product.low(${p.stock})}">Мало</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

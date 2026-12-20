@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{checkout.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('')}"></header>
+
+<main class="container">
+    <h1 class="page-title" th:text="#{checkout.title}">Оформление заказа</h1>
+    <p class="alert err" th:if="${errors['cart'] != null}" th:text="#{${errors['cart']}}">err</p>
+    <p class="alert err" th:if="${errors['promo'] != null}" th:text="#{${errors['promo']}}">err</p>
+
+    <form class="cart-layout" th:action="@{/checkout}" method="post" autocomplete="on">
+        <div class="stack">
+            <section class="card-box form">
+                <h2 th:text="#{checkout.contact}">Контакты</h2>
+                <label><span th:text="#{auth.fullname}">Имя</span>
+                    <input type="text" name="fullName" th:value="${form.fullName}" required maxlength="100" autocomplete="name">
+                    <small class="field-error" th:if="${errors['fullName'] != null}" th:text="#{${errors['fullName']}}">err</small></label>
+                <label><span th:text="#{auth.phone}">Телефон</span>
+                    <input type="tel" name="phone" th:value="${form.phone}" required maxlength="20" placeholder="+996 555 123 456" autocomplete="tel">
+                    <small class="field-error" th:if="${errors['phone'] != null}" th:text="#{${errors['phone']}}">err</small></label>
+                <h2 th:text="#{checkout.address}">Адрес доставки</h2>
+                <div class="saved-addresses" th:if="${!addresses.isEmpty()}">
+                    <button type="button" class="chip" th:each="a : ${addresses}" th:attr="data-city=${a.city},data-street=${a.street}"
+                            th:text="${a.title}">Дом</button>
+                </div>
+                <label><span th:text="#{checkout.city}">Город</span>
+                    <input type="text" name="city" th:value="${form.city}" required maxlength="60">
+                    <small class="field-error" th:if="${errors['city'] != null}" th:text="#{${errors['city']}}">err</small></label>
+                <label><span th:text="#{checkout.street}">Улица, дом, квартира</span>
+                    <input type="text" name="street" th:value="${form.street}" required maxlength="150" placeholder="ул. Ак-Тоо, 123" autocomplete="street-address">
+                    <small class="field-error" th:if="${errors['street'] != null}" th:text="#{${errors['street']}}">err</small></label>
+            </section>
+
+            <section class="card-box form">
+                <h2 th:text="#{checkout.payment}">Способ оплаты</h2>
+                <small class="field-error" th:if="${errors['paymentMethod'] != null}" th:text="#{${errors['paymentMethod']}}">err</small>
+                <label class="pay-option"><input type="radio" name="paymentMethod" value="CARD" th:checked="${form.paymentMethod == 'CARD'}"><span th:text="#{pay.CARD}">Карта</span></label>
+                <div id="card-fields" class="card-fields">
+                    <label><span th:text="#{card.number}">Номер карты</span>
+                        <input type="text" name="cardNumber" inputmode="numeric" autocomplete="off" maxlength="19" placeholder="0000 0000 0000 0000">
+                        <small class="field-error" th:if="${errors['cardNumber'] != null}" th:text="#{${errors['cardNumber']}}">err</small></label>
+                    <label><span th:text="#{card.name}">Имя на карте</span>
+                        <input type="text" name="cardName" th:value="${form.cardName}" autocomplete="off" maxlength="60">
+                        <small class="field-error" th:if="${errors['cardName'] != null}" th:text="#{${errors['cardName']}}">err</small></label>
+                    <div class="two-col">
+                        <label><span th:text="#{card.expiry}">Срок</span>
+                            <input type="text" name="cardExpiry" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="MM/YY">
+                            <small class="field-error" th:if="${errors['cardExpiry'] != null}" th:text="#{${errors['cardExpiry']}}">err</small></label>
+                        <label><span>CVV</span>
+                            <input type="password" name="cardCvv" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="•••">
+                            <small class="field-error" th:if="${errors['cardCvv'] != null}" th:text="#{${errors['cardCvv']}}">err</small></label>
+                    </div>
+                </div>
+                <label class="pay-option"><input type="radio" name="paymentMethod" value="APPLE_PAY" th:checked="${form.paymentMethod == 'APPLE_PAY'}"><span th:text="#{pay.APPLE_PAY}">Apple Pay</span></label>
+                <label class="pay-option"><input type="radio" name="paymentMethod" value="PAYPAL" th:checked="${form.paymentMethod == 'PAYPAL'}"><span th:text="#{pay.PAYPAL}">PayPal</span></label>
+                <p class="alert warn" th:text="#{pay.demo-note}">Демо-оплата: деньги не списываются, данные карты не сохраняются.</p>
+            </section>
+        </div>
+
+        <aside class="card-box summary">
+            <h2 th:text="#{cart.summary}">Итог заказа</h2>
+            <ul class="mini-list">
+                <li th:each="l : ${cart.lines}">
+                    <span th:text="${l.product.name} + ' × ' + ${l.quantity}">Товар × 1</span>
+                    <b><span th:replace="~{fragments/layout :: price(${l.lineTotal})}"></span></b>
+                </li>
+            </ul>
+            <dl class="sum-list">
+                <dt th:text="#{cart.sum}">Сумма</dt>
+                <dd><span th:replace="~{fragments/layout :: price(${cart.totals.listTotal})}"></span></dd>
+                <th:block th:if="${cart.totals.totalDiscount.signum() > 0}">
+                    <dt th:text="#{checkout.discounts}">Скидки</dt>
+                    <dd class="accent">−<span th:replace="~{fragments/layout :: price(${cart.totals.totalDiscount})}"></span></dd>
+                </th:block>
+                <dt th:text="#{cart.delivery}">Доставка</dt>
+                <dd th:if="${cart.totals.shipping.signum() == 0}" class="ok" th:text="#{cart.free}">Бесплатно</dd>
+                <dd th:if="${cart.totals.shipping.signum() > 0}"><span th:replace="~{fragments/layout :: price(${cart.totals.shipping})}"></span></dd>
+            </dl>
+            <div class="sum-total">
+                <span th:text="#{cart.total}">Итого</span>
+                <strong><span th:replace="~{fragments/layout :: price(${cart.totals.total})}"></span></strong>
+            </div>
+            <button class="btn btn-dark btn-block" type="submit"><span th:text="#{checkout.place}">Подтвердить заказ</span><svg class="ico"><use href="#i-arrow"/></svg></button>
+            <a class="link-primary center-link" th:href="@{/cart}" th:text="'← ' + #{checkout.back}">Назад в корзину</a>
+        </aside>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

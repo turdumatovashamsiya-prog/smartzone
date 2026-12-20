@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: adminHead(#{admin.settings})}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar('settings')}"></aside>
+    <div class="admin-main">
+        <div th:replace="~{fragments/layout :: adminTop}"></div>
+        <div th:replace="~{fragments/layout :: adminFlash}"></div>
+        <main class="admin-content">
+            <h1 class="page-title" th:text="#{admin.settings}">Настройки</h1>
+            <div class="admin-cols">
+                <section class="panel">
+                    <h2 th:text="#{admin.account}">Аккаунт администратора</h2>
+                    <dl class="sum-list">
+                        <dt th:text="#{auth.fullname}">Имя</dt><dd th:text="${admin.fullName}">Admin</dd>
+                        <dt th:text="#{auth.email}">Почта</dt><dd th:text="${admin.email}">mail</dd>
+                        <dt th:text="#{admin.role}">Роль</dt><dd>ADMIN</dd>
+                    </dl>
+                    <h2 th:text="#{admin.store-rules}">Правила магазина</h2>
+                    <ul class="mini-list">
+                        <li><span th:text="#{admin.rule-shipping}">Бесплатная доставка от</span><b>50 000 сом</b></li>
+                        <li><span th:text="#{admin.rule-fee}">Стоимость доставки</span><b>300 сом</b></li>
+                        <li><span th:text="#{admin.rule-promo}">Промокод на акционный товар</span><b th:text="#{admin.rule-no}">не суммируется</b></li>
+                    </ul>
+                </section>
+                <form class="panel form" th:action="@{/admin/settings/password}" method="post">
+                    <h2 th:text="#{account.password}">Смена пароля</h2>
+                    <label><span th:text="#{account.password-current}">Текущий</span>
+                        <input type="password" name="currentPassword" required autocomplete="current-password">
+                        <small class="field-error" th:if="${passwordErrors['currentPassword'] != null}" th:text="#{${passwordErrors['currentPassword']}}">err</small></label>
+                    <label><span th:text="#{account.password-new}">Новый</span>
+                        <input type="password" name="newPassword" required minlength="8" autocomplete="new-password">
+                        <small class="field-error" th:if="${passwordErrors['newPassword'] != null}" th:text="#{${passwordErrors['newPassword']}}">err</small></label>
+                    <label><span th:text="#{auth.password2}">Повторите</span>
+                        <input type="password" name="newPasswordConfirm" required minlength="8" autocomplete="new-password">
+                        <small class="field-error" th:if="${passwordErrors['newPasswordConfirm'] != null}" th:text="#{${passwordErrors['newPasswordConfirm']}}">err</small></label>
+                    <button class="btn btn-primary" type="submit" th:text="#{account.password-change}">Сменить</button>
+                </form>
+            </div>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

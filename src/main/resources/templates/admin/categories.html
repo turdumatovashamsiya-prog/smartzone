@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: adminHead(#{admin.categories})}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar('categories')}"></aside>
+    <div class="admin-main">
+        <div th:replace="~{fragments/layout :: adminTop}"></div>
+        <div th:replace="~{fragments/layout :: adminFlash}"></div>
+        <main class="admin-content">
+            <h1 class="page-title" th:text="#{admin.categories}">Категории</h1>
+            <div class="admin-cols">
+                <section class="panel">
+                    <table class="table">
+                        <thead><tr><th>#</th><th th:text="#{admin.name}">Название</th><th>Slug</th><th th:text="#{admin.products}">Товары</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="c : ${categories}">
+                            <td th:text="${c.sortOrder}">1</td>
+                            <td><b th:replace="~{fragments/layout :: catName(${c})}"></b></td>
+                            <td class="muted" th:text="${c.slug}">slug</td>
+                            <td><a class="link-primary" th:href="@{/admin/products(category=${c.id})}" th:text="${c.productCount}">0</a></td>
+                            <td class="row-actions">
+                                <a class="icon-cta sm" th:href="@{/admin/categories(edit=${c.id})}" th:title="#{admin.edit}"><svg class="ico"><use href="#i-edit"/></svg></a>
+                                <form th:action="@{/admin/categories/{id}/delete(id=${c.id})}" method="post" th:attr="data-confirm=#{admin.confirm-delete}">
+                                    <button class="trash" type="submit" th:title="#{admin.delete}"><svg class="ico"><use href="#i-trash"/></svg></button></form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <p class="muted small-note" th:text="#{admin.category-note}">Категорию с товарами удалить нельзя.</p>
+                </section>
+                <form class="panel form" th:action="@{/admin/categories/save}" method="post">
+                    <h2 th:text="${editing == null} ? #{admin.add-category} : #{admin.edit-category}">Новая категория</h2>
+                    <input type="hidden" name="id" th:value="${editing?.id}">
+                    <label><span th:text="#{admin.name}">Название</span>
+                        <input type="text" name="name" required maxlength="60"
+                               th:value="${typedName ?: (editing == null ? '' : (editing.name ?: #messages.msgOrNull(editing.messageKey)))}">
+                        <small class="field-error" th:if="${errors['name'] != null}" th:text="#{${errors['name']}}">err</small></label>
+                    <label><span>Slug</span>
+                        <input type="text" name="slug" required maxlength="40" placeholder="smart-home" th:value="${typedSlug ?: editing?.slug}">
+                        <small class="hint" th:text="#{admin.slug.rule}">латиница, цифры и дефис</small>
+                        <small class="field-error" th:if="${errors['slug'] != null}" th:text="#{${errors['slug']}}">err</small></label>
+                    <label><span th:text="#{admin.sort-order}">Порядок</span>
+                        <input type="number" name="sortOrder" min="0" max="1000" th:value="${editing?.sortOrder ?: categories.size() + 1}">
+                        <small class="field-error" th:if="${errors['sortOrder'] != null}" th:text="#{${errors['sortOrder']}}">err</small></label>
+                    <button class="btn btn-primary" type="submit" th:text="#{account.save}">Сохранить</button>
+                    <a th:if="${editing != null}" class="link-soft" th:href="@{/admin/categories}" th:text="#{admin.cancel}">Отмена</a>
+                </form>
+            </div>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: adminHead(#{admin.analytics})}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar('analytics')}"></aside>
+    <div class="admin-main">
+        <div th:replace="~{fragments/layout :: adminTop}"></div>
+        <div th:replace="~{fragments/layout :: adminFlash}"></div>
+        <main class="admin-content">
+            <div class="page-head">
+                <h1 class="page-title" th:text="#{admin.analytics}">Аналитика</h1>
+                <div class="chips">
+                    <a class="chip" th:each="d : ${ {7, 30, 90, 365} }" th:classappend="${report.days == d} ? 'active'"
+                       th:href="@{/admin/analytics(days=${d})}" th:text="#{admin.days(${d})}">30 дней</a>
+                </div>
+            </div>
+            <section class="stat-grid">
+                <div class="stat"><span class="stat-ico"><svg class="ico"><use href="#i-chart"/></svg></span>
+                    <p th:text="#{admin.revenue}">Выручка</p><strong><span th:replace="~{fragments/layout :: price(${report.revenue})}"></span></strong></div>
+                <div class="stat"><span class="stat-ico"><svg class="ico"><use href="#i-bag"/></svg></span>
+                    <p th:text="#{admin.paid-orders}">Заказы</p><strong th:text="${report.orders}">0</strong>
+                    <small class="muted" th:text="#{admin.cancelled-n(${report.cancelled})}">отменено 0</small></div>
+                <div class="stat"><span class="stat-ico"><svg class="ico"><use href="#i-box"/></svg></span>
+                    <p th:text="#{admin.units}">Продано единиц</p><strong th:text="${report.unitsSold}">0</strong></div>
+                <div class="stat"><span class="stat-ico"><svg class="ico"><use href="#i-tag"/></svg></span>
+                    <p th:text="#{admin.avg}">Средний чек</p><strong><span th:replace="~{fragments/layout :: price(${report.averageOrder})}"></span></strong></div>
+            </section>
+
+            <section class="panel" th:if="${!report.daily.isEmpty()}">
+                <h2 th:text="#{admin.revenue-by-day}">Выручка по дням</h2>
+                <div th:replace="~{fragments/layout :: revenueChart(${report.daily})}"></div>
+            </section>
+
+            <div class="admin-cols">
+                <section class="panel">
+                    <h2 th:text="#{admin.top-products}">Популярные товары</h2>
+                    <p class="muted" th:if="${report.topProducts.isEmpty()}" th:text="#{admin.no-sales}">Нет продаж.</p>
+                    <div class="hbar" th:each="r, it : ${report.topProducts}">
+                        <div class="hbar-text"><span th:text="${it.count} + '. ' + ${r.label}">Товар</span>
+                            <b><span th:text="${r.quantity} + ' ' + #{admin.pcs} + ' · '"></span><span th:replace="~{fragments/layout :: price(${r.revenue})}"></span></b></div>
+                        <div class="bar"><i th:style="'width:' + ${r.percentOfMax} + '%'"></i></div>
+                    </div>
+                </section>
+                <section class="panel">
+                    <h2 th:text="#{admin.by-category}">Продажи по категориям</h2>
+                    <p class="muted" th:if="${report.categories.isEmpty()}" th:text="#{admin.no-sales}">Нет продаж.</p>
+                    <div class="hbar" th:each="r : ${report.categories}">
+                        <div class="hbar-text"><span th:text="${#messages.msgOrNull('category.' + r.key) ?: r.label}">Кат</span>
+                            <b><span th:text="${r.quantity} + ' ' + #{admin.pcs} + ' · '"></span><span th:replace="~{fragments/layout :: price(${r.revenue})}"></span></b></div>
+                        <div class="bar"><i th:style="'width:' + ${r.percentOfMax} + '%'"></i></div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="admin-cols">
+                <section class="panel">
+                    <h2 th:text="#{admin.by-month}">Выручка по месяцам</h2>
+                    <div class="hbar" th:each="r : ${report.months}">
+                        <div class="hbar-text"><span th:text="${r.label}">2026-12</span>
+                            <b><span th:text="${r.quantity} + ' ' + #{admin.orders-short} + ' · '"></span><span th:replace="~{fragments/layout :: price(${r.revenue})}"></span></b></div>
+                        <div class="bar"><i th:style="'width:' + ${r.percentOfMax} + '%'"></i></div>
+                    </div>
+                </section>
+                <section class="panel">
+                    <h2 th:text="#{admin.by-status}">Заказы по статусам</h2>
+                    <ul class="status-list">
+                        <li th:each="s : ${ {'PENDING','PROCESSING','SHIPPED','DELIVERED','CANCELLED'} }">
+                            <span th:replace="~{fragments/layout :: orderStatus(${s})}"></span><b th:text="${report.byStatus.get(s) ?: 0}">0</b></li>
+                    </ul>
+                    <p class="muted small-note" th:text="#{admin.analytics-note}">Отменённые заказы не входят в выручку.</p>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

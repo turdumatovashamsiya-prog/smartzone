@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: adminHead(#{admin.customers})}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar('customers')}"></aside>
+    <div class="admin-main">
+        <div th:replace="~{fragments/layout :: adminTop}"></div>
+        <div th:replace="~{fragments/layout :: adminFlash}"></div>
+        <main class="admin-content">
+            <h1 class="page-title" th:text="#{admin.customers}">Клиенты</h1>
+            <form class="filter-bar" th:action="@{/admin/customers}" method="get">
+                <input type="search" name="q" th:value="${q}" th:placeholder="#{admin.search-customers}">
+                <button class="btn btn-dark" type="submit" th:text="#{admin.find}">Найти</button>
+            </form>
+            <section class="panel">
+                <table class="table">
+                    <thead><tr><th th:text="#{admin.customer}">Клиент</th><th th:text="#{auth.phone}">Телефон</th><th th:text="#{admin.orders}">Заказы</th><th th:text="#{admin.spent}">Потратил</th><th th:text="#{admin.last-order}">Последний заказ</th><th th:text="#{admin.status}">Статус</th></tr></thead>
+                    <tbody>
+                    <tr th:each="c : ${customers}">
+                        <td><a class="link-primary" th:href="@{/admin/customers/{id}(id=${c.user.id})}" th:text="${c.user.fullName}">Имя</a><small class="muted block" th:text="${c.user.email}">mail</small></td>
+                        <td th:text="${c.user.phone ?: '—'}">тел</td>
+                        <td th:text="${c.orders}">0</td>
+                        <td><b><span th:replace="~{fragments/layout :: price(${c.spent})}"></span></b></td>
+                        <td th:text="${c.lastOrderAt == null} ? '—' : ${#temporals.format(c.lastOrderAt, 'dd.MM.yyyy')}">дата</td>
+                        <td><span class="status" th:classappend="${c.user.enabled} ? 'st-delivered' : 'out'" th:text="${c.user.enabled} ? #{admin.active} : #{admin.blocked}">Активен</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+                <p class="muted" th:if="${customers.isEmpty()}" th:text="#{admin.no-customers}">Нет клиентов.</p>
+            </section>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

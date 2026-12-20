@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: adminHead(#{admin.discounts})}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar('discounts')}"></aside>
+    <div class="admin-main">
+        <div th:replace="~{fragments/layout :: adminTop}"></div>
+        <div th:replace="~{fragments/layout :: adminFlash}"></div>
+        <main class="admin-content">
+            <a class="link-primary back-link" th:href="@{/admin/discounts}" th:text="'← ' + #{admin.discounts}">Скидки</a>
+            <h1 class="page-title" th:text="${form.id == null} ? #{admin.add-promo} : #{admin.edit-promo}">Промокод</h1>
+            <form class="panel form narrow-form" th:action="@{/admin/discounts/save}" method="post">
+                <input type="hidden" name="id" th:value="${form.id}">
+                    <label><span th:text="#{admin.promo}">admin.promo</span>
+                        <input type="text" name="code" th:value="${form.code}" required maxlength="40" placeholder="SUMMER15" class="upper">
+                        <small class="field-error" th:if="${errors['code'] != null}" th:text="#{${errors['code']}}">err</small></label>
+                <div class="two-col">
+                    <label><span th:text="#{admin.type}">Тип</span>
+                        <select name="type">
+                            <option value="PERCENT" th:selected="${form.type == 'PERCENT'}" th:text="#{admin.type-percent}">Процент</option>
+                            <option value="FIXED" th:selected="${form.type == 'FIXED'}" th:text="#{admin.type-fixed}">Сумма</option>
+                        </select></label>
+                    <label><span th:text="#{admin.value}">admin.value</span>
+                        <input type="number" name="value" th:value="${form.value}" min="1" step="1" required>
+                        <small class="field-error" th:if="${errors['value'] != null}" th:text="#{${errors['value']}}">err</small></label>
+                </div>
+                <div class="two-col">
+                    <label><span th:text="#{admin.starts}">admin.starts</span>
+                        <input type="date" name="startsOn" th:value="${form.startsOn}">
+                        <small class="field-error" th:if="${errors['startsOn'] != null}" th:text="#{${errors['startsOn']}}">err</small></label>
+                    <label><span th:text="#{admin.ends}">admin.ends</span>
+                        <input type="date" name="endsOn" th:value="${form.endsOn}">
+                        <small class="field-error" th:if="${errors['endsOn'] != null}" th:text="#{${errors['endsOn']}}">err</small></label>
+                </div>
+                <div class="two-col">
+                    <label><span th:text="#{admin.limit}">admin.limit</span>
+                        <input type="number" name="usageLimit" th:value="${form.usageLimit}" min="1" th:placeholder="#{admin.no-limit}">
+                        <small class="field-error" th:if="${errors['usageLimit'] != null}" th:text="#{${errors['usageLimit']}}">err</small></label>
+                    <label><span th:text="#{admin.scope}">Применяется к</span>
+                        <select name="categoryId">
+                            <option value="" th:text="#{admin.whole-cart}">Вся корзина</option>
+                            <option th:each="c : ${categories}" th:value="${c.id}" th:selected="${form.categoryId == c.id}" th:text="${#messages.msgOrNull(c.messageKey) ?: c.name}">Кат</option>
+                        </select></label>
+                </div>
+                <label class="check"><input type="checkbox" name="active" value="true" th:checked="${form.active}"><span th:text="#{admin.active}">Активен</span></label>
+                <input type="hidden" name="_active" value="on">
+                <button class="btn btn-primary" type="submit" th:text="#{account.save}">Сохранить</button>
+            </form>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

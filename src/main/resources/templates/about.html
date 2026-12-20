@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{info.about})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('about')}"></header>
+
+<main class="container about">
+    <section class="about-hero">
+        <div>
+            <span class="pill" th:text="#{about.tag}">С 2019 года</span>
+            <h1 th:text="#{about.title}">SmartZone — техника, которой доверяют</h1>
+            <p class="hero-lead" th:text="#{about.lead}">...</p>
+            <a class="btn btn-dark" th:href="@{/catalog}"><span th:text="#{hero.cta}">Купить сейчас</span><svg class="ico"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="about-hero-shots" aria-hidden="true">
+            <img th:src="@{/images/products/macbook-pro-14-m4.jpg}" alt="" onerror="this.style.display='none'">
+            <img th:src="@{/images/products/iphone-16-pro.jpg}" alt="" onerror="this.style.display='none'">
+            <img th:src="@{/images/products/switch-oled.jpg}" alt="" onerror="this.style.display='none'">
+        </div>
+    </section>
+
+    <section class="about-stats">
+        <div><b th:text="${productTotal} + '+'">70+</b><span th:text="#{about.stat.products}">товаров в каталоге</span></div>
+        <div><b th:text="${#lists.size(brands)}">30</b><span th:text="#{about.stat.brands}">мировых брендов</span></div>
+        <div><b>25 000+</b><span th:text="#{about.stat.clients}">довольных покупателей</span></div>
+        <div><b>3</b><span th:text="#{about.stat.stores}">магазина в Кыргызстане</span></div>
+    </section>
+
+    <section class="block about-two">
+        <div class="card-box">
+            <h2 th:text="#{about.story.title}">Наша история</h2>
+            <p th:text="#{about.story.p1}">...</p>
+            <p th:text="#{about.story.p2}">...</p>
+        </div>
+        <div class="card-box about-mission">
+            <h2 th:text="#{about.mission.title}">Наша миссия</h2>
+            <p th:text="#{about.mission.text}">...</p>
+            <ul class="check-list">
+                <li th:text="#{about.mission.l1}">Только оригинальная техника</li>
+                <li th:text="#{about.mission.l2}">Честные цены без скрытых платежей</li>
+                <li th:text="#{about.mission.l3}">Консультация перед покупкой и помощь после неё</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="block">
+        <div class="block-head"><h2 th:text="#{about.values.title}">Почему выбирают нас</h2></div>
+        <div class="value-grid">
+            <div class="value"><span class="perk-ico"><svg class="ico"><use href="#i-shield"/></svg></span><h3 th:text="#{about.v1.title}">Оригинал и гарантия</h3><p th:text="#{about.v1.text}">...</p></div>
+            <div class="value"><span class="perk-ico"><svg class="ico"><use href="#i-truck"/></svg></span><h3 th:text="#{about.v2.title}">Быстрая доставка</h3><p th:text="#{about.v2.text}">...</p></div>
+            <div class="value"><span class="perk-ico"><svg class="ico"><use href="#i-tag"/></svg></span><h3 th:text="#{about.v3.title}">Рассрочка 0-0-12</h3><p th:text="#{about.v3.text}">...</p></div>
+            <div class="value"><span class="perk-ico"><svg class="ico"><use href="#i-headset"/></svg></span><h3 th:text="#{about.v4.title}">Поддержка 7 дней в неделю</h3><p th:text="#{about.v4.text}">...</p></div>
+            <div class="value"><span class="perk-ico"><svg class="ico"><use href="#i-rotate"/></svg></span><h3 th:text="#{about.v5.title}">Трейд-ин</h3><p th:text="#{about.v5.text}">...</p></div>
+            <div class="value"><span class="perk-ico"><svg class="ico"><use href="#i-settings"/></svg></span><h3 th:text="#{about.v6.title}">Сервис и настройка</h3><p th:text="#{about.v6.text}">...</p></div>
+        </div>
+    </section>
+
+    <section class="block">
+        <div class="block-head"><h2 th:text="#{about.timeline.title}">Как мы росли</h2></div>
+        <ol class="timeline">
+            <li><b>2019</b><span th:text="#{about.t2019}">...</span></li>
+            <li><b>2021</b><span th:text="#{about.t2021}">...</span></li>
+            <li><b>2023</b><span th:text="#{about.t2023}">...</span></li>
+            <li><b>2025</b><span th:text="#{about.t2025}">...</span></li>
+            <li><b>2026</b><span th:text="#{about.t2026}">...</span></li>
+        </ol>
+    </section>
+
+    <section class="block">
+        <div class="block-head"><h2 th:text="#{about.how.title}">Как проходит покупка</h2></div>
+        <div class="steps">
+            <div class="step"><i>1</i><h3 th:text="#{about.how.s1}">Выберите товар</h3><p th:text="#{about.how.s1t}">...</p></div>
+            <div class="step"><i>2</i><h3 th:text="#{about.how.s2}">Оформите заказ</h3><p th:text="#{about.how.s2t}">...</p></div>
+            <div class="step"><i>3</i><h3 th:text="#{about.how.s3}">Подтверждение</h3><p th:text="#{about.how.s3t}">...</p></div>
+            <div class="step"><i>4</i><h3 th:text="#{about.how.s4}">Доставка</h3><p th:text="#{about.how.s4t}">...</p></div>
+        </div>
+    </section>
+
+    <section class="block">
+        <div class="block-head"><h2 th:text="#{about.stores.title}">Наши магазины</h2></div>
+        <div class="value-grid">
+            <div class="value store"><span class="perk-ico"><svg class="ico"><use href="#i-pin"/></svg></span><h3 th:text="#{about.store1}">Бишкек, ЦУМ «Айчурок»</h3><p th:text="#{about.store1.addr}">...</p></div>
+            <div class="value store"><span class="perk-ico"><svg class="ico"><use href="#i-pin"/></svg></span><h3 th:text="#{about.store2}">Бишкек, Asia Mall</h3><p th:text="#{about.store2.addr}">...</p></div>
+            <div class="value store"><span class="perk-ico"><svg class="ico"><use href="#i-pin"/></svg></span><h3 th:text="#{about.store3}">Ош, ТЦ «Келечек»</h3><p th:text="#{about.store3.addr}">...</p></div>
+        </div>
+    </section>
+
+    <section class="block">
+        <div class="block-head"><h2 th:text="#{about.brands.title}">Бренды в нашем каталоге</h2></div>
+        <div class="brand-strip">
+            <a class="brand-chip" th:each="b : ${brands}" th:href="@{/catalog(brands=${b})}" th:text="${b}">Apple</a>
+        </div>
+    </section>
+
+    <section class="block">
+        <div class="block-head"><h2 th:text="#{about.faq.title}">Частые вопросы</h2></div>
+        <div class="faq">
+            <details><summary th:text="#{about.faq.q1}">...</summary><p th:text="#{about.faq.a1}">...</p></details>
+            <details><summary th:text="#{about.faq.q2}">...</summary><p th:text="#{about.faq.a2}">...</p></details>
+            <details><summary th:text="#{about.faq.q3}">...</summary><p th:text="#{about.faq.a3}">...</p></details>
+            <details><summary th:text="#{about.faq.q4}">...</summary><p th:text="#{about.faq.a4}">...</p></details>
+            <details><summary th:text="#{about.faq.q5}">...</summary><p th:text="#{about.faq.a5}">...</p></details>
+        </div>
+    </section>
+
+    <section class="block about-contact">
+        <div>
+            <h2 th:text="#{about.contact.title}">Остались вопросы?</h2>
+            <p th:text="#{about.contact.text}">...</p>
+        </div>
+        <div class="about-contact-links">
+            <a class="btn btn-light" href="tel:+996555123456">+996 555 123 456</a>
+            <a class="btn btn-light" href="mailto:info@smartzone.kg">info@smartzone.kg</a>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

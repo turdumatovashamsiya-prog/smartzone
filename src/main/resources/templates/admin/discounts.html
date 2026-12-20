@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: adminHead(#{admin.discounts})}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar('discounts')}"></aside>
+    <div class="admin-main">
+        <div th:replace="~{fragments/layout :: adminTop}"></div>
+        <div th:replace="~{fragments/layout :: adminFlash}"></div>
+        <main class="admin-content">
+            <div class="page-head">
+                <h1 class="page-title" th:text="#{admin.discounts}">Скидки</h1>
+                <a class="btn btn-primary" th:href="@{/admin/discounts/new}"><svg class="ico"><use href="#i-plus"/></svg><span th:text="#{admin.add-promo}">Новый промокод</span></a>
+            </div>
+            <p class="muted" th:text="#{admin.discounts-note}">Скидка на товар задаётся в карточке товара.</p>
+            <section class="panel">
+                <table class="table">
+                    <thead><tr><th th:text="#{admin.promo}">Промокод</th><th th:text="#{admin.value}">Скидка</th><th th:text="#{admin.scope}">Применяется к</th>
+                        <th th:text="#{admin.period}">Срок</th><th th:text="#{admin.used}">Использован</th><th th:text="#{admin.status}">Статус</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="d : ${discounts}">
+                        <td><b class="promo-code" th:text="${d.code}">CODE</b></td>
+                        <td th:text="${d.type.name() == 'PERCENT'} ? ${#numbers.formatDecimal(d.value, 1, 0)} + '%' : ${#numbers.formatDecimal(d.value, 1, 'WHITESPACE', 0, 'POINT')} + ' ' + #{currency}">10%</td>
+                        <td><th:block th:if="${d.categoryId == null}"><span th:text="#{admin.whole-cart}">вся корзина</span></th:block>
+                            <th:block th:each="c : ${categories}" th:if="${c.id == d.categoryId}"><span th:replace="~{fragments/layout :: catName(${c})}"></span></th:block></td>
+                        <td th:text="(${d.startsAt == null} ? '…' : ${#temporals.format(d.startsAt, 'dd.MM.yyyy')}) + ' — ' + (${d.endsAt == null} ? '∞' : ${#temporals.format(d.endsAt, 'dd.MM.yyyy')})">срок</td>
+                        <td th:text="${d.usedCount} + (${d.usageLimit == null} ? '' : ' / ' + ${d.usageLimit})">0</td>
+                        <td><span class="status" th:classappend="${d.active} ? 'st-delivered' : 'out'" th:text="${d.active} ? #{admin.active} : #{admin.off}">Активен</span></td>
+                        <td class="row-actions">
+                            <a class="icon-cta sm" th:href="@{/admin/discounts/{id}/edit(id=${d.id})}" th:title="#{admin.edit}"><svg class="ico"><use href="#i-edit"/></svg></a>
+                            <form th:action="@{/admin/discounts/{id}/delete(id=${d.id})}" method="post" th:attr="data-confirm=#{admin.confirm-delete}">
+                                <button class="trash" type="submit" th:title="#{admin.delete}"><svg class="ico"><use href="#i-trash"/></svg></button></form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

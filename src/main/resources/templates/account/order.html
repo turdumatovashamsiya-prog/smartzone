@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${order.orderNumber})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('')}"></header>
+<main class="container account-layout">
+    <aside th:replace="~{fragments/layout :: accountSide(${section})}"></aside>
+    <section class="stack">
+        <a class="link-primary back-link" th:href="@{/account/orders}" th:text="'← ' + #{account.orders}">Мои заказы</a>
+        <div class="card-box">
+            <div class="order-head">
+                <div>
+                    <h1 class="order-title"><span th:text="#{success.number}">Заказ</span> <span th:text="${order.orderNumber}">SZ-1</span></h1>
+                    <p class="muted" th:text="${#temporals.format(order.createdAt, 'dd.MM.yyyy HH:mm')}">дата</p>
+                </div>
+                <span th:replace="~{fragments/layout :: orderStatus(${order.status.name()})}"></span>
+            </div>
+            <ol class="progress" th:if="${order.status.name() != 'CANCELLED'}">
+                <li th:each="s, it : ${ {'PENDING','PROCESSING','SHIPPED','DELIVERED'} }"
+                    th:classappend="${it.index <= order.status.step()} ? 'done'" th:text="#{${'status.' + s}}">шаг</li>
+            </ol>
+            <p class="alert err" th:if="${order.status.name() == 'CANCELLED'}" th:text="#{account.order-cancelled}">Отменён</p>
+        </div>
+        <div class="order-cols">
+            <div class="card-box">
+                <h2 class="sub-title" th:text="#{account.items}">Товары</h2>
+                <ul class="mini-list">
+                    <li th:each="i : ${order.items}">
+                        <span th:text="${i.productName} + ' × ' + ${i.quantity}">Товар × 1</span>
+                        <b><span th:replace="~{fragments/layout :: price(${i.lineTotal})}"></span></b>
+                    </li>
+                </ul>
+                <h2 class="sub-title" th:text="#{account.history}">История</h2>
+                <ul class="timeline">
+                    <li th:each="h : ${order.history}">
+                        <span th:replace="~{fragments/layout :: orderStatus(${h.status.name()})}"></span>
+                        <small class="muted" th:text="${#temporals.format(h.changedAt, 'dd.MM.yyyy HH:mm')}">дата</small>
+                    </li>
+                </ul>
+            </div>
+            <aside class="card-box">
+                <dl class="sum-list">
+                    <dt th:text="#{cart.sum}">Сумма</dt><dd><span th:replace="~{fragments/layout :: price(${order.subtotal})}"></span></dd>
+                    <dt th:text="#{checkout.discounts}">Скидки</dt><dd class="accent">−<span th:replace="~{fragments/layout :: price(${order.discountTotal})}"></span></dd>
+                    <dt th:text="#{cart.delivery}">Доставка</dt>
+                    <dd th:if="${order.shipping.signum() == 0}" class="ok" th:text="#{cart.free}">Бесплатно</dd>
+                    <dd th:if="${order.shipping.signum() > 0}"><span th:replace="~{fragments/layout :: price(${order.shipping})}"></span></dd>
+                    <dt th:text="#{checkout.payment}">Оплата</dt>
+                    <dd><span th:text="#{${'pay.' + order.paymentMethod}}">Карта</span><span th:if="${order.cardLast4 != null}" th:text="' •••• ' + ${order.cardLast4}"></span></dd>
+                    <dt th:text="#{checkout.address}">Адрес</dt><dd th:text="${order.address}">Бишкек</dd>
+                </dl>
+                <div class="sum-total"><span th:text="#{cart.total}">Итого</span><strong><span th:replace="~{fragments/layout :: price(${order.total})}"></span></strong></div>
+                <form th:if="${order.cancellableByCustomer}" th:action="@{/account/orders/{n}/cancel(n=${order.orderNumber})}" method="post"
+                      th:attr="data-confirm=#{account.cancel-confirm}">
+                    <button class="btn btn-block btn-danger" type="submit" th:text="#{account.cancel}">Отменить заказ</button>
+                </form>
+            </aside>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

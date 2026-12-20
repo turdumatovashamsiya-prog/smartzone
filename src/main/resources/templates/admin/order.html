@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: adminHead(${order.orderNumber})}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar('orders')}"></aside>
+    <div class="admin-main">
+        <div th:replace="~{fragments/layout :: adminTop}"></div>
+        <div th:replace="~{fragments/layout :: adminFlash}"></div>
+        <main class="admin-content">
+            <a class="link-primary back-link" th:href="@{/admin/orders}" th:text="'← ' + #{admin.orders}">Заказы</a>
+            <div class="page-head">
+                <h1 class="page-title"><span th:text="#{success.number}">Заказ</span> <span th:text="${order.orderNumber}">SZ</span></h1>
+                <span th:replace="~{fragments/layout :: orderStatus(${order.status.name()})}"></span>
+            </div>
+            <div class="admin-cols">
+                <section class="panel">
+                    <h2 th:text="#{account.items}">Товары</h2>
+                    <table class="table">
+                        <thead><tr><th th:text="#{admin.name}">Название</th><th th:text="#{admin.price}">Цена</th><th th:text="#{product.qty}">Кол-во</th><th th:text="#{cart.total}">Сумма</th></tr></thead>
+                        <tbody><tr th:each="i : ${order.items}">
+                            <td th:text="${i.productName}">Товар</td>
+                            <td><span th:replace="~{fragments/layout :: price(${i.unitPrice})}"></span></td>
+                            <td th:text="${i.quantity}">1</td>
+                            <td><b><span th:replace="~{fragments/layout :: price(${i.lineTotal})}"></span></b></td>
+                        </tr></tbody>
+                    </table>
+                    <dl class="sum-list">
+                        <dt th:text="#{cart.sum}">Сумма</dt><dd><span th:replace="~{fragments/layout :: price(${order.subtotal})}"></span></dd>
+                        <dt th:text="#{checkout.discounts}">Скидки</dt><dd class="accent">−<span th:replace="~{fragments/layout :: price(${order.discountTotal})}"></span></dd>
+                        <dt th:text="#{cart.delivery}">Доставка</dt><dd><span th:replace="~{fragments/layout :: price(${order.shipping})}"></span></dd>
+                        <dt th:if="${order.promoCode != null}" th:text="#{admin.promo}">Промокод</dt><dd th:if="${order.promoCode != null}" th:text="${order.promoCode}">CODE</dd>
+                    </dl>
+                    <div class="sum-total"><span th:text="#{cart.total}">Итого</span><strong><span th:replace="~{fragments/layout :: price(${order.total})}"></span></strong></div>
+                </section>
+                <div class="stack">
+                    <section class="panel">
+                        <h2 th:text="#{admin.change-status}">Изменить статус</h2>
+                        <p class="muted" th:if="${order.status.final}" th:text="#{admin.status-final}">Статус окончательный.</p>
+                        <div class="row-actions wrap">
+                            <form th:each="s : ${order.status.next()}" th:action="@{/admin/orders/{id}/status(id=${order.id})}" method="post"
+                                  th:attr="data-confirm=${s.name() == 'CANCELLED'} ? #{admin.confirm-cancel} : null">
+                                <input type="hidden" name="status" th:value="${s.name()}">
+                                <button type="submit" class="btn" th:classappend="${s.name() == 'CANCELLED'} ? 'btn-danger' : 'btn-primary'"
+                                        th:text="'→ ' + #{${'status.' + s.name()}}">Статус</button>
+                            </form>
+                        </div>
+                        <p class="alert ok" th:if="${order.stockRestored}" th:text="#{admin.stock-restored}">Товары возвращены на склад.</p>
+                    </section>
+                    <section class="panel">
+                        <h2 th:text="#{admin.customer}">Клиент</h2>
+                        <dl class="sum-list">
+                            <dt th:text="#{auth.fullname}">Имя</dt><dd><a class="link-primary" th:href="@{/admin/customers/{id}(id=${customer.id})}" th:text="${order.fullName}">Имя</a></dd>
+                            <dt th:text="#{auth.email}">Почта</dt><dd th:text="${customer.email}">mail</dd>
+                            <dt th:text="#{auth.phone}">Телефон</dt><dd th:text="${order.phone}">тел</dd>
+                            <dt th:text="#{checkout.address}">Адрес</dt><dd th:text="${order.address}">адрес</dd>
+                            <dt th:text="#{checkout.payment}">Оплата</dt><dd><span th:text="#{${'pay.' + order.paymentMethod}}">Карта</span><span th:if="${order.cardLast4 != null}" th:text="' •••• ' + ${order.cardLast4}"></span></dd>
+                        </dl>
+                    </section>
+                    <section class="panel">
+                        <h2 th:text="#{account.history}">История</h2>
+                        <ul class="timeline">
+                            <li th:each="h : ${order.history}">
+                                <span th:replace="~{fragments/layout :: orderStatus(${h.status.name()})}"></span>
+                                <small class="muted" th:text="${#temporals.format(h.changedAt, 'dd.MM.yyyy HH:mm')} + ' · ' + ${h.changedBy}">дата</small>
+                            </li>
+                        </ul>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

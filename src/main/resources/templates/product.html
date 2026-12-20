@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${product.name})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('shop')}"></header>
+
+<main class="container">
+    <a class="link-primary back-link" th:href="@{/catalog(category=${product.category.slug})}"><span th:text="'← ' + #{product.back}">Назад</span></a>
+    <section class="product-page">
+        <div class="product-photo card-box">
+            <span class="deal-badge" th:if="${product.deal}" th:text="'−' + ${product.discountPercent} + '%'">−10%</span>
+            <img th:src="@{${product.imageUrl}}" th:alt="${product.name}"
+                 onerror="this.onerror=null;this.src='/images/placeholder.svg'">
+        </div>
+        <div class="product-info">
+            <p class="muted"><span th:replace="~{fragments/layout :: catName(${product.category})}">Категория</span></p>
+            <h1 th:text="${product.name}">Название</h1>
+            <a class="rating-line" href="#reviews">
+                <span th:replace="~{fragments/layout :: stars(${rating.stars})}"></span>
+                <b th:if="${rating.count > 0}" th:text="${rating.average}">4.5</b>
+                <span class="muted" th:text="#{review.count(${rating.count})}">0 отзывов</span>
+            </a>
+            <div class="product-price">
+                <strong><span th:replace="~{fragments/layout :: price(${product.finalPrice})}"></span></strong>
+                <s th:if="${product.deal}"><span th:replace="~{fragments/layout :: price(${product.basePrice})}"></span></s>
+            </div>
+            <p class="stock-line" th:classappend="${product.stockStatus == 'OUT'} ? 'out' : (${product.stockStatus == 'LOW'} ? 'low' : 'in')">
+                <span th:if="${product.stockStatus == 'IN'}" th:text="#{product.in-stock}">В наличии</span>
+                <span th:if="${product.stockStatus == 'LOW'}" th:text="#{product.low(${product.stock})}">Мало</span>
+                <span th:if="${product.stockStatus == 'OUT'}" th:text="#{product.out}">Нет</span>
+            </p>
+            <div class="buy-row" sec:authorize="hasRole('USER')">
+            <form class="buy-row" th:action="@{/cart/add}" method="post" th:if="${product.stockStatus != 'OUT'}">
+                <input type="hidden" name="productId" th:value="${product.id}">
+                <label class="qty-pick"><span th:text="#{product.qty}">Количество</span>
+                    <input type="number" name="quantity" value="1" min="1" th:max="${product.stock}"></label>
+                <button class="btn btn-dark" type="submit"><svg class="ico"><use href="#i-cart"/></svg><span th:text="#{product.add}">В корзину</span></button>
+            </form>
+            <form th:action="@{/wishlist/toggle}" method="post">
+                <input type="hidden" name="productId" th:value="${product.id}">
+                <button class="btn btn-soft wish-big" type="submit" th:classappend="${wishlistIds.contains(product.id)} ? 'on'">
+                    <svg class="ico"><use href="#i-heart"/></svg>
+                    <span th:text="${wishlistIds.contains(product.id)} ? #{wish.remove} : #{wish.add}">В избранное</span></button>
+            </form>
+            </div>
+            <h3 th:text="#{product.description}">Описание</h3>
+            <p th:text="${product.description}">...</p>
+            <dl class="specs">
+                <dt th:text="#{product.brand}">Бренд</dt><dd th:text="${product.brand}">Apple</dd>
+                <dt th:text="#{product.sku}">Артикул</dt><dd th:text="${product.sku}">SZ-0001</dd>
+            </dl>
+        </div>
+    </section>
+
+    <section class="block" id="reviews">
+        <div class="block-head"><h2 th:text="#{review.title}">Отзывы</h2></div>
+        <div class="reviews-layout">
+            <div class="stack">
+                <p class="empty" th:if="${reviews.isEmpty()}" th:text="#{review.none}">Отзывов пока нет.</p>
+                <div class="card-box review" th:each="r : ${reviews}">
+                    <div class="review-head">
+                        <span class="avatar" th:text="${#strings.substring(r.authorName,0,1)}">A</span>
+                        <b th:text="${r.authorName}">Имя</b>
+                        <span th:replace="~{fragments/layout :: stars(${r.rating})}"></span>
+                        <small class="muted push-right" th:text="${#temporals.format(r.createdAt, 'dd.MM.yyyy')}">дата</small>
+                    </div>
+                    <p th:if="${r.text != null}" th:text="${r.text}">Текст</p>
+                </div>
+            </div>
+            <aside class="card-box" sec:authorize="hasRole('USER')">
+                <form class="form" th:if="${canReview}" th:action="@{/product/{s}/review(s=${product.slug})}" method="post">
+                    <h2 th:text="${ownReview != null} ? #{review.edit} : #{review.write}">Оставить отзыв</h2>
+                    <div class="star-input">
+                        <th:block th:each="i : ${#numbers.sequence(5, 1, -1)}">
+                            <input type="radio" name="rating" th:id="'star' + ${i}" th:value="${i}" required
+                                   th:checked="${ownReview != null and ownReview.rating == i}">
+                            <label th:for="'star' + ${i}" th:title="${i}"><svg class="ico"><use href="#i-star"/></svg></label>
+                        </th:block>
+                    </div>
+                    <label><span th:text="#{review.text}">Комментарий</span>
+                        <textarea name="text" rows="4" maxlength="1000" th:text="${ownReview != null ? ownReview.text : ''}"></textarea></label>
+                    <button class="btn btn-dark" type="submit" th:text="#{review.send}">Отправить</button>
+                </form>
+                <p class="muted" th:if="${!canReview}" th:text="#{review.only-buyers}">Отзыв могут оставить только покупатели.</p>
+            </aside>
+        </div>
+    </section>
+
+    <section class="block" th:if="${!#lists.isEmpty(similar)}">
+        <div class="block-head">
+            <h2 th:text="#{product.similar}">Похожие товары</h2>
+            <a class="link-primary" th:href="@{/catalog(category=${product.category.slug})}"><span th:replace="~{fragments/layout :: catName(${product.category})}">Категория</span><svg class="ico"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="grid cols-4">
+            <th:block th:each="p : ${similar}">
+                <div th:replace="~{fragments/layout :: card(${p})}"></div>
+            </th:block>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

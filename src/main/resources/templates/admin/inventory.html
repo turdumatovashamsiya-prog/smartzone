@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: adminHead(#{admin.inventory})}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar('inventory')}"></aside>
+    <div class="admin-main">
+        <div th:replace="~{fragments/layout :: adminTop}"></div>
+        <div th:replace="~{fragments/layout :: adminFlash}"></div>
+        <main class="admin-content">
+            <h1 class="page-title" th:text="#{admin.inventory}">Склад</h1>
+            <div class="chips">
+                <a class="chip" th:classappend="${!low} ? 'active'" th:href="@{/admin/inventory}" th:text="#{shop.all}">Все</a>
+                <a class="chip" th:classappend="${low} ? 'active'" th:href="@{/admin/inventory(low=true)}" th:text="#{admin.low-stock} + ' (' + ${lowCount} + ')'">Мало</a>
+            </div>
+            <section class="panel">
+                <table class="table">
+                    <thead><tr><th th:text="#{admin.name}">Название</th><th>SKU</th><th th:text="#{admin.status}">Статус</th>
+                        <th th:text="#{admin.stock-min}">Остаток / минимум</th><th th:text="#{admin.receive}">Приёмка</th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${products}" th:classappend="${!p.active} ? 'row-off'">
+                        <td><b th:text="${p.name}">Товар</b></td>
+                        <td class="muted" th:text="${p.sku}">SZ</td>
+                        <td><span class="status" th:classappend="${p.stockStatus == 'OUT'} ? 'out' : (${p.stockStatus == 'LOW'} ? 'low' : 'st-delivered')"
+                                  th:text="${p.stockStatus == 'OUT'} ? #{product.out} : (${p.stockStatus == 'LOW'} ? #{product.low(${p.stock})} : #{product.in-stock})">OK</span></td>
+                        <td>
+                            <form class="inline-form" th:action="@{/admin/inventory/{id}(id=${p.id})}" method="post">
+                                <input type="number" name="quantity" th:value="${p.stock}" min="0" class="in-small" th:aria-label="#{admin.stock}">
+                                <span class="muted">/</span>
+                                <input type="number" name="minLevel" th:value="${p.minStock}" min="0" class="in-small" th:aria-label="#{admin.min}">
+                                <button class="icon-cta sm" type="submit" th:title="#{account.save}"><svg class="ico"><use href="#i-check"/></svg></button>
+                            </form>
+                        </td>
+                        <td>
+                            <form class="inline-form" th:action="@{/admin/inventory/{id}/receive(id=${p.id})}" method="post">
+                                <input type="number" name="units" min="1" max="10000" value="10" class="in-small" th:aria-label="#{admin.receive}">
+                                <button class="btn btn-soft btn-sm" type="submit"><svg class="ico"><use href="#i-plus"/></svg><span th:text="#{admin.add-units}">Принять</span></button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

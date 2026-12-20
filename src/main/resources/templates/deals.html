@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{deals.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('deals')}"></header>
+
+<main class="container">
+    <h1 class="page-title" th:text="#{deals.title}">Акции и скидки</h1>
+
+    <section class="sale-banner">
+        <p class="sale-label" th:text="#{deals.timer}">До конца новогодней распродажи:</p>
+        <div class="countdown" id="countdown" th:attr="data-end=${saleEndsAt}">
+            <div class="cd-box"><b id="cd-d">--</b><span th:text="#{deals.d}">д</span></div>
+            <div class="cd-box"><b id="cd-h">--</b><span th:text="#{deals.h}">ч</span></div>
+            <div class="cd-box"><b id="cd-m">--</b><span th:text="#{deals.m}">м</span></div>
+        </div>
+    </section>
+
+    <div class="grid cols-3">
+        <th:block th:each="p : ${deals}">
+            <div th:replace="~{fragments/layout :: card(${p})}"></div>
+        </th:block>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

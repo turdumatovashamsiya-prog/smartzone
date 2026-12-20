@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{${'info.' + topic}})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header(${topic})}"></header>
+
+<main class="container">
+    <h1 class="page-title" th:text="#{${'info.' + topic}}">Заголовок</h1>
+    <section class="card-box info-box">
+        <p th:text="#{${'info.' + topic + '.text'}}">Текст</p>
+        <th:block th:if="${topic == 'contacts'}">
+            <p>ТЦ Айчурок ЦУМ</p>
+            <p><a class="link-primary" href="tel:+996555123456">+996 555 123 456</a> · <a class="link-primary" href="mailto:info@smartzone.kg">info@smartzone.kg</a></p>
+        </th:block>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

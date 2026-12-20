@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(#{account.profile})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('')}"></header>
+<main class="container account-layout">
+    <aside th:replace="~{fragments/layout :: accountSide(${section})}"></aside>
+    <section class="stack">
+        <h1 class="page-title" th:text="#{account.profile}">Профиль</h1>
+        <form class="card-box form" th:action="@{/account/profile}" method="post">
+            <h2 th:text="#{account.personal}">Личные данные</h2>
+            <p class="muted" th:text="#{account.since(${#temporals.format(user.createdAt, 'dd.MM.yyyy')})}">С нами с</p>
+            <label><span th:text="#{auth.fullname}">Имя</span>
+                <input type="text" name="fullName" th:value="${profile.fullName}" required maxlength="100">
+                <small class="field-error" th:if="${errors['fullName'] != null}" th:text="#{${errors['fullName']}}">err</small></label>
+            <div class="two-col">
+                <label><span th:text="#{auth.email}">Почта</span>
+                    <input type="email" name="email" th:value="${profile.email}" required maxlength="120">
+                    <small class="field-error" th:if="${errors['email'] != null}" th:text="#{${errors['email']}}">err</small></label>
+                <label><span th:text="#{auth.phone}">Телефон</span>
+                    <input type="tel" name="phone" th:value="${profile.phone}" maxlength="20">
+                    <small class="field-error" th:if="${errors['phone'] != null}" th:text="#{${errors['phone']}}">err</small></label>
+            </div>
+            <button class="btn btn-dark" type="submit" th:text="#{account.save}">Сохранить</button>
+        </form>
+        <form class="card-box form" th:action="@{/account/password}" method="post">
+            <h2 th:text="#{account.password}">Смена пароля</h2>
+            <label><span th:text="#{account.password-current}">Текущий пароль</span>
+                <input type="password" name="currentPassword" required autocomplete="current-password">
+                <small class="field-error" th:if="${passwordErrors['currentPassword'] != null}" th:text="#{${passwordErrors['currentPassword']}}">err</small></label>
+            <div class="two-col">
+                <label><span th:text="#{account.password-new}">Новый пароль</span>
+                    <input type="password" name="newPassword" required minlength="8" autocomplete="new-password">
+                    <small class="field-error" th:if="${passwordErrors['newPassword'] != null}" th:text="#{${passwordErrors['newPassword']}}">err</small></label>
+                <label><span th:text="#{auth.password2}">Повторите</span>
+                    <input type="password" name="newPasswordConfirm" required minlength="8" autocomplete="new-password">
+                    <small class="field-error" th:if="${passwordErrors['newPasswordConfirm'] != null}" th:text="#{${passwordErrors['newPasswordConfirm']}}">err</small></label>
+            </div>
+            <button class="btn btn-dark" type="submit" th:text="#{account.password-change}">Сменить пароль</button>
+        </form>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
